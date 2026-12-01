@@ -16,7 +16,7 @@ alter table public.accounts
 
 -- Path foto kartu harus berada di folder pengguna sendiri di bucket avatars (<user_id>/<berkas>).
 create or replace function public.accounts_check_card_photo() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql set search_path = '' as $$
 begin
   if new.card_style is not null
      and new.card_style like 'photo:%'
@@ -29,5 +29,5 @@ end $$;
 revoke execute on function public.accounts_check_card_photo() from public, anon, authenticated;
 
 drop trigger if exists accounts_card_photo on public.accounts;
-create trigger accounts_card_photo before insert or update on public.accounts
+create trigger accounts_card_photo before insert or update of card_style on public.accounts
   for each row execute function public.accounts_check_card_photo();
