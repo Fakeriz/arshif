@@ -151,7 +151,7 @@ function Form({ kind, initial, isEdit }: { kind: InvoiceKind; initial?: Invoice;
             return (
               <View key={d.id} style={[styles.item, i < items.length - 1 && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
                 <View style={styles.itemHead}>
-                  <AppText variant="caption" tone="secondary" style={styles.flex}>
+                  <AppText variant="caption" tone="secondary" numeric style={styles.flex}>
                     {t('inv.form.itemN', { n: i + 1 })}
                   </AppText>
                   {items.length > 1 && (

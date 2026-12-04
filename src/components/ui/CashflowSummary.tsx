@@ -21,7 +21,7 @@ export function CashflowSummary({ point, currency }: { point: CashflowPoint; cur
   const net = income - expense;
   return (
     <View style={[styles.box, { backgroundColor: colors.surfaceSunken, borderColor: colors.border }]}>
-      <AppText variant="overline" tone="muted" uppercase>
+      <AppText variant="overline" tone="muted">
         {point.label}
       </AppText>
       <Stat label={t('common.income')} dot={colors.positive}>

@@ -109,7 +109,7 @@ export default function AutomationScreen() {
                 </AppText>
               </View>
             )}
-            <AppText variant="caption" tone="muted" style={styles.blockSm}>
+            <AppText variant="caption" tone="muted" numeric style={styles.blockSm}>
               {limit === null ? t('slog.automation.quotaUnlimited') : t('slog.automation.quota', { used, limit })}
             </AppText>
           </Card>
@@ -122,7 +122,7 @@ export default function AutomationScreen() {
                   {t('slog.automation.heldTitle')}
                 </AppText>
               </View>
-              <AppText variant="caption" tone="secondary" style={styles.blockSm}>
+              <AppText variant="caption" tone="secondary" numeric style={styles.blockSm}>
                 {t('slog.automation.heldMessage', { count: slog.held })}
               </AppText>
               <View style={styles.blockSm}>
@@ -195,12 +195,12 @@ export default function AutomationScreen() {
                         <PressableScale
                           accessibilityRole="button"
                           accessibilityLabel={t('slog.rules.delete', { pattern: r.pattern })}
+                          focusRadius={radius.full}
                           onPress={() =>
                             void slog.removeRule?.(r.id).catch(() => {
                               show({ tone: 'error', title: t('slog.rules.deleteFailed') });
                             })
                           }
-                          hitSlop={8}
                           style={styles.removeRule}
                         >
                           <Icon icon={Trash2} color={colors.textMuted} size={18} />
@@ -291,10 +291,10 @@ const styles = StyleSheet.create({
   gapSm: { gap: space.xxs, paddingHorizontal: space.xs },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badgeIcon: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   block: { marginTop: space.lg },
   blockSm: { marginTop: space.sm },
   note: { marginTop: space.lg, padding: space.md, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, gap: space.xxs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  removeRule: { padding: space.xs },
+  removeRule: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

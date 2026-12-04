@@ -11,7 +11,7 @@ import { StepBudget } from '@/features/setup/StepBudget';
 import { StepCurrency } from '@/features/setup/StepCurrency';
 import { useFinishSetup } from '@/features/setup/useFinishSetup';
 import { useT } from '@/i18n';
-import { motion, space } from '@/theme/tokens';
+import { layout, motion, space } from '@/theme/tokens';
 
 const STEPS = ['currency', 'account', 'budget'] as const;
 
@@ -49,7 +49,7 @@ export default function SetupScreen() {
   const shown = tried ? errors : {};
 
   return (
-    <Screen>
+    <Screen maxWidth={layout.maxContentWidth}>
       <SetupProgress step={step} total={STEPS.length} />
       <Animated.View key={key} entering={entering} style={styles.step}>
       <View style={styles.head}>

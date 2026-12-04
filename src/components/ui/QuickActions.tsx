@@ -29,6 +29,7 @@ export function QuickActions({ actions }: { actions: QuickAction[] }) {
             key={a.key}
             onPress={a.onPress}
             hapticOnPress={a.primary}
+            hoverLift={2}
             accessibilityLabel={a.label}
             containerStyle={styles.slot}
             focusRadius={radius.md}

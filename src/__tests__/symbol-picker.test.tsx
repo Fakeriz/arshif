@@ -59,7 +59,7 @@ beforeEach(() => {
 
 const open = async () => {
   await act(async () => {
-    wrap(<AssetForm visible onClose={() => undefined} />);
+    wrap(<AssetForm onDone={() => undefined} />);
   });
 };
 const type = async (label: string, text: string) => {
@@ -200,7 +200,7 @@ describe('pemilih kode di form tambah aset', () => {
   it('mode ubah: kode tersimpan tampil sebagai pilihan (tidak perlu memilih ulang)', async () => {
     const btc: Asset = { id: 'b', type: 'crypto', symbol: 'BTC', name: 'BTC saya', quantity: 0.1, currency: 'USD', priceKey: 'CRYPTO:BTC', createdAt: new Date().toISOString() };
     await act(async () => {
-      wrap(<AssetForm visible onClose={() => undefined} asset={btc} />);
+      wrap(<AssetForm onDone={() => undefined} asset={btc} />);
     });
     expect(screen.getByText('Bitcoin')).toBeTruthy();
     expect(screen.getByText('BTC · Kripto')).toBeTruthy();

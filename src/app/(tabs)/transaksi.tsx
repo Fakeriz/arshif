@@ -181,6 +181,6 @@ const styles = StyleSheet.create({
   panel: { gap: space.lg },
   chips: { marginHorizontal: -space.lg },
   chipRow: { gap: space.sm, paddingHorizontal: space.lg },
-  sum: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md },
+  sum: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.md },
   sumVals: { flexDirection: 'row', gap: space.md },
 });

@@ -62,7 +62,7 @@ const auth = {
     tour: 'Kenali Arshif dulu',
     note: 'Masuk dengan Google, kode email, atau kata sandi.',
     open: 'Buka perkenalan Arshif',
-    swipe: 'Geser ke atas untuk menjelajah',
+    swipe: 'Geser ke atas untuk melihat cara kerjanya',
   },
   tour: {
     skip: 'Lewati',

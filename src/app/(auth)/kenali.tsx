@@ -169,7 +169,7 @@ function Dots({ x, width, page }: { x: SharedValue<number>; width: number; page:
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: 44 + space.sm },
+  top: { width: '100%', maxWidth: layout.maxContentWidth + space.xl * 2, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xl, minHeight: 44 + space.sm },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.x3, gap: space.x3 },
   artBox: { width: ART_SIZE, height: ART_SIZE, alignItems: 'center', justifyContent: 'center' },
   copy: { gap: space.sm, maxWidth: 340, minHeight: 110 },

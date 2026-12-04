@@ -154,7 +154,7 @@ function PortfolioCard({ currency }: { currency: string }) {
         {moves && top && !state.hideBalance && moves.total !== 0 && (
           <View style={styles.moverRow}>
             {topAsset && <AssetIcon asset={topAsset} size={32} />}
-            <AppText variant="body" style={styles.flex}>
+            <AppText variant="body" numeric style={styles.flex}>
               {t(moves.total > 0 ? 'coach.replay.moversUp' : 'coach.replay.moversDown', {
                 amount: formatMoney(Math.abs(moves.total), currency),
                 label: top.label,
@@ -179,7 +179,7 @@ function Replay({ recap, currency }: { recap: WeeklyRecap; currency: string }) {
         <AppText variant="overline" tone="secondary">
           {recap.week === 'month' ? t('coach.replay.monthRange', { range }) : t('coach.recap.replay', { range })}
         </AppText>
-        <AppText variant="bodyStrong">
+        <AppText variant="bodyStrong" numeric>
           {recap.week === 'this' ? t('coach.replay.heroThis', { days: recap.days }) : recap.week === 'month' ? t('coach.replay.heroMonth') : t('coach.recap.youSpent')}
         </AppText>
         <CurrencyText amount={recap.spent} currency={currency} variant="amountHero" />
@@ -241,7 +241,7 @@ function Replay({ recap, currency }: { recap: WeeklyRecap; currency: string }) {
               <AppText variant="h3" numberOfLines={2}>
                 {categoryLabel(t, recap.biggestSaving.categoryKey)}
               </AppText>
-              <AppText variant="caption" tone="positive">
+              <AppText variant="caption" tone="positive" numeric>
                 {t(recap.week === 'month' ? 'coach.replay.savedVsLastMonth' : 'coach.replay.savedVsLast', { amount: formatMoney(recap.biggestSaving.saved, currency) })}
               </AppText>
             </>
@@ -268,12 +268,12 @@ function Replay({ recap, currency }: { recap: WeeklyRecap; currency: string }) {
             <AppText variant="display" numeric>
               {String(recap.noSpendDays)}
             </AppText>
-            <AppText variant="caption" tone="secondary" align="center">
+            <AppText variant="caption" tone="secondary" numeric align="center">
               {t('coach.replay.noSpendOf', { days: recap.days })}
             </AppText>
           </View>
         </View>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="muted" numeric>
           {t(recap.week === 'month' ? 'coach.replay.txInMonth' : 'coach.recap.txInWeek', { count: recap.txCount })}
         </AppText>
       </Card>
@@ -318,16 +318,16 @@ function MonthlyTeaser() {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.lg },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   hero: { padding: space.xxl, gap: space.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   list: { gap: space.md, marginTop: space.md },
   achievement: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   badge: { width: 40, height: 40, borderRadius: iconBox[40].radius, alignItems: 'center', justifyContent: 'center' },
-  pair: { flexDirection: 'row', gap: space.md },
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   portfolio: { gap: space.xs, alignItems: 'flex-start' },
   moverRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'stretch' },
-  half: { flex: 1, gap: space.xs },
+  half: { flex: 1, minWidth: 140, gap: space.xs },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, marginBottom: space.sm },
   stat: { alignItems: 'center', minWidth: 88 },
   locked: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },

@@ -12,6 +12,7 @@ import { MissingRatesBanner } from '@/features/fx/MissingRatesBanner';
 import HomeScreen from '@/app/(tabs)/index';
 import AsetScreen from '@/app/(tabs)/aset';
 import AssetDetail from '@/app/aset/[id]';
+import AssetFormScreen from '@/app/aset/form';
 import { PaywallProvider } from '@/components/shell/Paywall';
 import { ScanSourceProvider } from '@/components/shell/ScanSourceSheet';
 import { Sparkline, StatTile, ToastProvider } from '@/components/ui';
@@ -40,10 +41,11 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import { chartArea, palettes } from '@/theme/tokens';
 
 const mockPush = jest.fn();
+const mockBack = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
   useFocusEffect: () => undefined,
-  useRouter: () => ({ push: mockPush, back: jest.fn(), navigate: mockPush, replace: mockPush }),
+  useRouter: () => ({ push: mockPush, back: mockBack, canGoBack: () => true, navigate: mockPush, replace: mockPush }),
   useLocalSearchParams: () => mockParams,
   router: { push: (...a: unknown[]) => mockPush(...a) },
 }));
@@ -95,6 +97,7 @@ jest.setTimeout(15_000);
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockBack.mockClear();
   mockParams = {};
 });
 
@@ -168,10 +171,25 @@ describe('tab Aset', () => {
     expect(screen.queryByText('Harga live tidak tersedia saat ini')).toBeNull();
   });
 
-  it('belum ada aset: ajakan menambah aset', async () => {
+  it('belum ada aset: ajakan menambah aset mengarah ke halaman /aset/form', async () => {
     await wrap(<AsetScreen />);
     expect(screen.getByText('Belum ada aset yang dilacak')).toBeTruthy();
     expect(screen.getByText('Tidak ada utang yang tercatat.')).toBeTruthy();
+    const addButtons = screen.getAllByLabelText('Tambah aset');
+    expect(addButtons.length).toBeGreaterThanOrEqual(2);
+    await act(async () => {
+      fireEvent.press(addButtons[addButtons.length - 1]!);
+    });
+    expect(mockPush).toHaveBeenCalledWith('/aset/form');
+  });
+
+  it('tombol tambah di tab Aset membuka halaman /aset/form, bukan modal', async () => {
+    await wrap(<AsetScreen />, { assets: { assets: [bbca], prices: livePrice } });
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Tambah aset'));
+    });
+    expect(mockPush).toHaveBeenCalledWith('/aset/form');
+    expect(screen.queryByText('Jenis')).toBeNull();
   });
 
   it('harga live mati: banner, nilai pakai harga beli, tidak Rp 0, tidak crash', async () => {
@@ -394,7 +412,16 @@ describe('detail aset', () => {
     await act(async () => {
       fireEvent.press(screen.getByLabelText('Isi nilai manual'));
     });
-    expect(screen.getByText('Nilai manual (opsional)')).toBeTruthy();
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/aset/form', params: { id: 'bbca' } });
+  });
+
+  it('tombol Ubah di detail aset mengarah ke halaman /aset/form?id=...', async () => {
+    mockParams = { id: 'bbca' };
+    await wrap(<AssetDetail />, { assets: { assets: [bbca], prices: livePrice } });
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Ubah'));
+    });
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/aset/form', params: { id: 'bbca' } });
   });
 
   it('belum pernah ada harga live: tidak Rp 0, tidak ada untung/rugi palsu, tombol nilai manual tersedia', async () => {
@@ -736,5 +763,68 @@ describe('Paket 3: manual override, navigasi baris rekening/kartu kredit, gain/l
     });
     expect(screen.getByText('Batas maksimum 200 aset tercapai.')).toBeTruthy();
     expect(screen.queryByText('Paket Free mencatat sampai 5 aset.')).toBeNull();
+  });
+});
+
+describe('halaman form aset (/aset/form)', () => {
+  it('mode tambah: membuat aset manual di halaman penuh dan kembali setelah tersimpan', async () => {
+    const insertSpy = jest.spyOn(remoteAssets, 'insertAsset').mockImplementation(async (_userId, type, input) => ({
+      id: 'prop-1',
+      type,
+      name: input.name,
+      currency: input.currency,
+      valueOverride: input.valueOverride,
+      createdAt: fresh,
+    }));
+    try {
+      await wrap(<AssetFormScreen />, { state: { plan: 'premium' } });
+      expect(screen.getByText('Tambah aset')).toBeTruthy();
+      await fireEvent.press(screen.getByLabelText('Properti'));
+      await fireEvent.changeText(screen.getByLabelText('Nama'), 'Apartemen');
+      await fireEvent.changeText(screen.getByLabelText('Nilai total'), '750000000');
+      await fireEvent.press(screen.getByLabelText('Simpan'));
+      expect(insertSpy.mock.calls[0]?.slice(1)).toEqual([
+        'property',
+        expect.objectContaining({ name: 'Apartemen', valueOverride: 750_000_000 }),
+      ]);
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    } finally {
+      insertSpy.mockRestore();
+    }
+  });
+
+  it('mode ubah (?id=): memuat data aset, menampilkan Nilai manual, dan menyimpan pembaruan', async () => {
+    mockParams = { id: 'bbca' };
+    const updateSpy = jest.spyOn(remoteAssets, 'updateAsset').mockResolvedValue({ ...bbca, valueOverride: 650_000 });
+    try {
+      await wrap(<AssetFormScreen />, { assets: { assets: [bbca], prices: livePrice } });
+      expect(screen.getByText('Ubah aset')).toBeTruthy();
+      expect(screen.getByText('Bank Central Asia')).toBeTruthy();
+      expect(screen.getByLabelText('Nilai manual (opsional)')).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText('Nilai manual (opsional)'), '650000');
+      await fireEvent.press(screen.getByLabelText('Simpan'));
+      expect(updateSpy).toHaveBeenCalledWith('bbca', expect.objectContaining({ name: 'Bank Central Asia', valueOverride: 650_000 }));
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    } finally {
+      updateSpy.mockRestore();
+    }
+  });
+
+  it('mode ubah dengan id tidak ditemukan menampilkan state kosong dengan tombol kembali', async () => {
+    mockParams = { id: 'tidak-ada' };
+    await wrap(<AssetFormScreen />, { assets: { assets: [bbca], prices: livePrice } });
+    expect(screen.getByText('Data tidak ditemukan')).toBeTruthy();
+    const backs = screen.getAllByLabelText('Kembali');
+    await fireEvent.press(backs[backs.length - 1]!);
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('mode tambah langsung saat kuota Free penuh menampilkan state batas dan membuka paywall', async () => {
+    const five = Array.from({ length: 5 }, (_, i) => ({ ...house, id: `m${i}`, name: `Aset ${i}` }));
+    await wrap(<AssetFormScreen />, { assets: { assets: five }, state: { plan: 'free', usage: { ...base.usage, assets: 5 } } });
+    expect(screen.getByText('Paket Free mencatat sampai 5 aset. Pro mencatat aset tanpa batas.')).toBeTruthy();
+    expect(screen.queryByLabelText('Simpan')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Lihat paket Pro'));
+    expect(screen.getAllByText('Paket Free mencatat sampai 5 aset. Pro mencatat aset tanpa batas.').length).toBeGreaterThanOrEqual(2);
   });
 });

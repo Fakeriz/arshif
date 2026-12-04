@@ -2,7 +2,7 @@ import type { Messages } from '../id';
 
 const coach: Messages['coach'] = {
   title: 'Coach',
-  subtitle: 'Finansal sağlığına dürüst bir bakış',
+  subtitle: 'Finansal sağlık puanın ve dağılımı',
   errorTitle: 'Coach yüklenemedi',
   errorMessage: 'Bağlantını kontrol edip tekrar dene. Verilerin güvende.',
   loading: 'Coach yükleniyor',

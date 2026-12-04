@@ -41,11 +41,13 @@ export default function PremiumSuccessScreen() {
           </AppText>
         )}
       </View>
-      <Card>
-        {unlocked.map((line) => (
-          <AppText key={line} variant="body" style={styles.line}>
-            {line}
-          </AppText>
+      <Card padding="md">
+        {unlocked.map((line, i) => (
+          <View key={line} style={[styles.line, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+            <AppText variant="body" numeric>
+              {line}
+            </AppText>
+          </View>
         ))}
       </Card>
       <Button label={t('billing.success.cta')} fullWidth onPress={() => router.replace('/')} />
@@ -55,5 +57,5 @@ export default function PremiumSuccessScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space.md, paddingVertical: space.x3 },
-  line: { paddingVertical: space.xs },
+  line: { paddingVertical: space.md, paddingHorizontal: space.xs },
 });

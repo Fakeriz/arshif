@@ -347,9 +347,11 @@ export default function SambutScreen() {
           </Animated.View>
 
           {/* Bahasa + tema bisa dipilih sebelum apa pun; paling atas supaya selalu bisa diketuk. */}
-          <View pointerEvents="box-none" style={[styles.top, { top: insets.top + space.sm }]}>
-            <AppText style={[styles.wordmark, { color: colors.text }]}>Arshif</AppText>
-            <AuthPrefs />
+          <View pointerEvents="box-none" style={[styles.topWrap, { top: insets.top + space.sm }]}>
+            <View pointerEvents="box-none" style={styles.top}>
+              <AppText style={[styles.wordmark, { color: colors.text }]}>Arshif</AppText>
+              <AuthPrefs />
+            </View>
           </View>
         </View>
       </GestureDetector>
@@ -369,7 +371,8 @@ const styles = StyleSheet.create({
   note: { position: 'absolute', left: space.xl, right: space.xl },
   exploreHead: { position: 'absolute', left: space.x4, right: space.x4, alignItems: 'center' },
   exploreTitle: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 31, letterSpacing: -0.5, textAlign: 'center', maxWidth: 230 },
-  hint: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: space.xs },
-  top: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hint: { position: 'absolute', left: 0, right: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  topWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: space.lg },
+  top: { width: '100%', maxWidth: layout.maxContentWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   wordmark: { fontFamily: fonts.extrabold, fontSize: 20, lineHeight: 24, letterSpacing: -0.6 },
 });

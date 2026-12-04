@@ -122,7 +122,7 @@ function ReviewCard({ item, onCreateRule }: { item: SmartLogItem; onCreateRule?:
   return (
     <Card>
       <View style={styles.cardHead}>
-        <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
+        <AppText variant="caption" tone="secondary" numeric numberOfLines={1} style={styles.flex}>
           {`${app} · ${dayLabel(item.date, lang)}, ${item.time.replace(':', '.')}`}
         </AppText>
       </View>
@@ -223,7 +223,7 @@ function RecentList({ items }: { items: SmartLogItem[] }) {
 const styles = StyleSheet.create({
   list: { gap: space.md },
   sub: { paddingHorizontal: space.xs, marginTop: -space.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xs },
   reasons: { gap: space.xs, marginTop: space.md },
   reason: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

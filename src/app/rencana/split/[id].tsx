@@ -302,14 +302,14 @@ function Editor({ title: screenTitle, initial, isNew, fixedTotal }: { title: str
               </AppText>
             </View>
           ))}
-          <AppText variant="caption" tone="secondary" style={styles.gapTop}>
+          <AppText variant="caption" tone="secondary" numeric style={styles.gapTop}>
             {t('plan.split.sumCheck', { sum: money(Object.values(shares).reduce((a, b) => a + b, 0)), total: money(billTotal) })}
           </AppText>
           <AppText variant="caption" tone="muted">
             {t('plan.split.sharesNote')}
           </AppText>
           {others.length > 0 && (
-            <AppText variant="caption" tone="secondary" style={styles.gapTop}>
+            <AppText variant="caption" tone="secondary" numeric style={styles.gapTop}>
               {t('plan.split.paidCount', { paid: paidCount, count: others.length })}
             </AppText>
           )}

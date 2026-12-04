@@ -11,7 +11,7 @@ export function InfoRow({ label, value, divider }: { label: string; value: strin
       <AppText variant="caption" tone="secondary">
         {label}
       </AppText>
-      <AppText variant="bodyStrong" align="right" style={styles.value}>
+      <AppText variant="bodyStrong" align="right" numeric style={styles.value}>
         {value}
       </AppText>
     </View>
@@ -20,5 +20,5 @@ export function InfoRow({ label, value, divider }: { label: string; value: strin
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.lg, paddingVertical: space.md },
-  value: { flex: 1 },
+  value: { flex: 1, minWidth: 0 },
 });

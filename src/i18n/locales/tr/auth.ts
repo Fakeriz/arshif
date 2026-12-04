@@ -64,7 +64,7 @@ const auth: Messages['auth'] = {
     tour: 'Önce Arshif\'i tanı',
     note: 'Google, e-posta kodu veya şifreyle giriş yap.',
     open: 'Arshif tanıtımını aç',
-    swipe: 'Keşfetmek için yukarı kaydır',
+    swipe: 'Nasıl çalıştığını görmek için yukarı kaydır',
   },
   tour: {
     skip: 'Geç',

@@ -52,10 +52,10 @@ export function PlanCompare() {
           <AppText variant="body" style={styles.label}>
             {r.label}
           </AppText>
-          <AppText variant="caption" tone="secondary" style={styles.col}>
+          <AppText variant="caption" tone="secondary" numeric style={styles.col}>
             {r.free}
           </AppText>
-          <AppText variant="caption" style={[styles.col, styles.premium]}>
+          <AppText variant="caption" numeric style={[styles.col, styles.premium]}>
             {r.premium}
           </AppText>
         </View>

@@ -196,12 +196,12 @@ function SubscriptionSheet({ sub, onClose }: { sub: Subscription | null; onClose
 }
 
 const styles = StyleSheet.create({
-  totals: { flexDirection: 'row', gap: space.lg },
+  totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   top: { alignItems: 'flex-start' },
-  total: { flex: 1, gap: space.xxs },
+  total: { flex: 1, minWidth: 0, gap: space.xxs },
   note: { marginTop: space.sm },
-  trailing: { alignItems: 'flex-end', gap: space.xxs },
+  trailing: { alignItems: 'flex-end', flexShrink: 0, gap: space.xxs },
   actions: { gap: space.sm, marginTop: space.lg },
   row: { flexDirection: 'row', gap: space.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
 });

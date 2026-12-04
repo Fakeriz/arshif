@@ -61,7 +61,7 @@ export function ImportReview({ result, accountId, accountName, account, existing
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="body" tone="secondary">
+      <AppText variant="body" tone="secondary" numeric>
         {t('capture.importReview.rowsRead', { count: rows.length, account: accountName }) + (dups ? ` ${t('capture.importReview.dupsSkipped', { count: dups })}` : '')}
       </AppText>
       {recon !== null && (
@@ -100,7 +100,7 @@ export function ImportReview({ result, accountId, accountName, account, existing
                 <View style={[styles.adjustRow, { borderTopColor: colors.border }]}>
                   <View style={styles.adjustText}>
                     <AppText variant="bodyStrong">{t('capture.importReview.adjustToggle')}</AppText>
-                    <AppText variant="caption" tone="muted">
+                    <AppText variant="caption" tone="muted" numeric>
                       {t('capture.importReview.adjustHint', { amount: formatMoney(recon.difference, recon.currency, 'always'), date: shortDate(recon.asOfDate, lang) })}
                     </AppText>
                   </View>
@@ -119,7 +119,7 @@ export function ImportReview({ result, accountId, accountName, account, existing
               <AppText variant="bodyStrong" numberOfLines={2}>
                 {prettifyDescription(r.description)}
               </AppText>
-              <AppText variant="caption" tone="muted">
+              <AppText variant="caption" tone="muted" numeric>
                 {r.time ? `${shortDate(r.date, lang)} · ${r.time}` : shortDate(r.date, lang)}
               </AppText>
               {r.duplicate && <Badge label={t('capture.importReview.duplicate')} tone="warning" />}
@@ -151,5 +151,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs, paddingVertical: space.sm },
   text: { flex: 1, gap: space.xxs, minWidth: 0, paddingTop: space.sm },
-  amount: { paddingTop: space.sm },
+  amount: { flexShrink: 0, paddingTop: space.sm },
 });

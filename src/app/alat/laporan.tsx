@@ -85,7 +85,7 @@ function Report() {
       ) : (
         <>
           <Card padding="lg">
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="caption" tone="secondary" numeric>
               {t('tools.report.incomeYear', { year })}
             </AppText>
             <AppText variant="amountHero" numeric adjustsFontSizeToFit numberOfLines={1}>
@@ -156,7 +156,7 @@ function Report() {
             </Group>
           )}
           {(r.skipped > 0 || invSum.skipped > 0) && (
-            <AppText variant="caption" tone="warning">
+            <AppText variant="caption" tone="warning" numeric>
               {r.skipped > 0
                 ? t('tools.report.skipped', { count: r.skipped })
                 : t('tools.report.skippedInvoices', { count: invSum.skipped })}

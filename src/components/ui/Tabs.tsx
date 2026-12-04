@@ -33,6 +33,7 @@ export function Tabs<K extends string>({
   const { colors, scheme } = useTheme();
   const { spring } = useMotion();
   const [width, setWidth] = useState(0);
+  const [hoveredKey, setHoveredKey] = useState<K | null>(null);
   const index = Math.max(0, items.findIndex((i) => i.key === value));
   const segmented = variant === 'segmented';
   const pad = segmented ? layout.segPad : 0;
@@ -81,6 +82,7 @@ export function Tabs<K extends string>({
       )}
       {items.map((item) => {
         const active = item.key === value;
+        const hovered = hoveredKey === item.key;
         return (
           <PressableScale
             key={item.key}
@@ -89,6 +91,7 @@ export function Tabs<K extends string>({
             aria-selected={active}
             accessibilityLabel={item.label}
             onPress={() => onChange(item.key)}
+            onHoverChange={(h) => setHoveredKey((cur) => (h ? item.key : cur === item.key ? null : cur))}
             focusRadius={segmented ? radius.segItem : radius.sm}
             scaleTo={0.98}
             containerStyle={styles.tabSlot}
@@ -96,7 +99,7 @@ export function Tabs<K extends string>({
           >
             <AppText
               variant="bodyStrong"
-              tone={active ? (ink ? 'onAccent' : 'primary') : 'muted'}
+              tone={active ? (ink ? 'onAccent' : 'primary') : hovered ? 'primary' : 'muted'}
               numberOfLines={1}
               style={styles.label}
             >
@@ -114,7 +117,7 @@ const styles = StyleSheet.create({
   // Lebar dari slot; isi tidak memakai flex agar tinggi tetap (flex: 1 di web menimpa height).
   tabSlot: { flex: 1 },
   segItem: { height: layout.segItemHeight, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.segItem },
-  tab: { height: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
+  tab: { height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   label: { fontFamily: fonts.semibold },
   thumb: { position: 'absolute', borderRadius: radius.segItem },
   thumbShadow: { shadowColor: '#000000', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },

@@ -120,7 +120,7 @@ export function Stat({ label, value, note, lead }: { label: string; value: strin
         {value}
       </AppText>
       {note ? (
-        <AppText variant="caption" tone="secondary">
+        <AppText variant="caption" tone="secondary" numeric>
           {note}
         </AppText>
       ) : null}
@@ -175,7 +175,7 @@ export function MetricCard({
           {value}
         </AppText>
         {note ? (
-          <AppText variant="caption" tone="secondary">
+          <AppText variant="caption" tone="secondary" numeric>
             {note}
           </AppText>
         ) : null}
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
-    minHeight: 32,
+    minHeight: 40,
     paddingHorizontal: space.sm + 2,
     borderRadius: radius.control,
     borderWidth: layout.hairline,

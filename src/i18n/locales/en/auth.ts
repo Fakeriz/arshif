@@ -64,7 +64,7 @@ const auth: Messages['auth'] = {
     tour: 'Take the tour first',
     note: 'Sign in with Google, an email code, or a password.',
     open: 'Open the Arshif intro',
-    swipe: 'Swipe up to explore',
+    swipe: 'Swipe up to see how it works',
   },
   tour: {
     skip: 'Skip',

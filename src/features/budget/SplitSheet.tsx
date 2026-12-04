@@ -45,7 +45,7 @@ export function SplitSheet({ visible, onClose, split, onSave }: { visible: boole
           );
         })}
       </View>
-      <AppText variant="caption" tone={valid ? 'positive' : 'negative'} aria-live="polite" style={styles.total}>
+      <AppText variant="caption" tone={valid ? 'positive' : 'negative'} numeric aria-live="polite" style={styles.total}>
         {valid ? t('budget.split.valid') : total > 100 ? t('budget.split.over', { total, n: total - 100 }) : t('budget.split.under', { total, n: 100 - total })}
       </AppText>
       <Button
@@ -64,7 +64,7 @@ export function SplitSheet({ visible, onClose, split, onSave }: { visible: boole
 const styles = StyleSheet.create({
   list: { gap: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   btn: { width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   value: { width: 56, textAlign: 'center' },
   total: { marginVertical: space.xl },

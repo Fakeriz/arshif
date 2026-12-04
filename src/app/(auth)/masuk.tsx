@@ -17,7 +17,7 @@ import { useT, type MsgKey } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { easeOut, useEnter } from '@/theme/motion';
 import { InkCard, useTheme } from '@/theme/ThemeProvider';
-import { fonts, motion, radius, space } from '@/theme/tokens';
+import { fonts, layout, motion, radius, space } from '@/theme/tokens';
 
 const Email = z.string().trim().toLowerCase().email().max(254);
 
@@ -202,7 +202,7 @@ export default function MasukScreen() {
   const passwordError = error && mode === 'password' && error !== 'auth.signIn.errorInvalid' ? t(error) : undefined;
 
   return (
-    <Screen>
+    <Screen maxWidth={layout.maxContentWidth}>
       <View style={styles.top}>
         <AppText style={[styles.wordmark, { color: colors.text }]}>Arshif</AppText>
         <AuthPrefs />

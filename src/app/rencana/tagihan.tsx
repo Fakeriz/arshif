@@ -154,5 +154,5 @@ export default function BillsScreen() {
 
 const styles = StyleSheet.create({
   top: { alignItems: 'flex-start' },
-  trailing: { alignItems: 'flex-end', gap: space.xxs },
+  trailing: { alignItems: 'flex-end', flexShrink: 0, gap: space.xxs },
 });

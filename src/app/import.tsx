@@ -133,7 +133,7 @@ export default function ImportScreen() {
                     {file.name}
                   </AppText>
                   {file.size !== null && (
-                    <AppText variant="caption" tone="muted">
+                    <AppText variant="caption" tone="muted" numeric>
                       {sizeLabel(file.size)}
                     </AppText>
                   )}

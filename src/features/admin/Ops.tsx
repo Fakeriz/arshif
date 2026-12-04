@@ -335,7 +335,7 @@ export function FxSection({
                     <View key={r.ran_at} style={styles.line}>
                       <View style={[styles.flex, styles.facts]}>
                         <AppText variant="body">{dateTime(r.ran_at)}</AppText>
-                        <AppText variant="caption" tone={r.ok ? 'secondary' : 'negative'}>
+                        <AppText variant="caption" tone={r.ok ? 'secondary' : 'negative'} numeric>
                           {[f.trigger[r.trigger], r.rate_date ? f.latestValue(date(`${r.rate_date}T12:00:00`), r.codes ?? 0) : null, r.error]
                             .filter(Boolean)
                             .join(' · ')}
@@ -527,7 +527,7 @@ export function BroadcastSection({ initialEmail }: { initialEmail?: string }) {
         <ProgressBar value={Math.min(1, message.trim().length / 300)} tone={message.trim().length > 270 ? 'warning' : 'accent'} height={4} />
       </View>
 
-      <AppText variant="caption" tone={countError ? 'negative' : 'secondary'} accessibilityLiveRegion="polite">
+      <AppText variant="caption" tone={countError ? 'negative' : 'secondary'} numeric accessibilityLiveRegion="polite">
         {countError ? b.countFailed : segment === 'email' && !email.trim() ? b.invalidEmail : count === null ? b.counting : b.recipients(count)}
       </AppText>
 

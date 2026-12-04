@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText, Badge, PressableScale } from '@/components/ui';
@@ -21,17 +22,22 @@ export type PeriodOption = {
 export function PeriodPicker({ options, value, onChange, label }: { options: PeriodOption[]; value?: 'monthly' | 'yearly'; onChange?: (k: 'monthly' | 'yearly') => void; label: string }) {
   const { colors } = useTheme();
   const t = useT();
+  const [hoveredKey, setHoveredKey] = useState<'monthly' | 'yearly' | null>(null);
   // Dua kartu berdampingan: di layar sempit (< 360) harga turun satu ukuran supaya tetap satu baris.
   const narrow = useWindowDimensions().width < 360;
   return (
     <View accessibilityRole={onChange ? 'radiogroup' : undefined} accessibilityLabel={label} style={styles.row}>
       {options.map((o) => {
         const selected = onChange ? o.key === value : false;
+        const hovered = !!onChange && hoveredKey === o.key;
         const body = (
           <View
             style={[
               styles.card,
-              { borderColor: selected ? colors.accent : colors.border, backgroundColor: selected ? colors.accentSoft : colors.glass },
+              {
+                borderColor: selected ? colors.accent : hovered ? colors.borderStrong : colors.border,
+                backgroundColor: selected ? colors.accentSoft : colors.glass,
+              },
             ]}
           >
             <View style={styles.head}>
@@ -59,6 +65,8 @@ export function PeriodPicker({ options, value, onChange, label }: { options: Per
             aria-checked={selected}
             accessibilityLabel={[t(`billing.period.${o.key}`), o.price, o.badge, o.note].filter(Boolean).join(', ')}
             onPress={() => onChange(o.key)}
+            onHoverChange={(h) => setHoveredKey((cur) => (h ? o.key : cur === o.key ? null : cur))}
+            hoverLift={2}
             focusRadius={radius.lg}
             containerStyle={styles.slot}
             scaleTo={0.98}

@@ -170,7 +170,7 @@ export default function AccountDetail() {
             </AppText>
           )}
           {group && account.creditLimit ? (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" tone="muted" numeric>
               {t('acct.limit.ownLimit', { amount: formatMoney(account.creditLimit, account.currency) })}
             </AppText>
           ) : null}
@@ -324,9 +324,9 @@ function FeeCard({ fee, accountId, currency, transactions, lang, onEdit, onChang
       />
       {s.progress !== null && s.remaining !== null && fee.waiverThreshold ? (
         <View style={styles.waiver}>
-          <AppText variant="bodyStrong">{s.remaining > 0 ? t('acct.fee.waiverLeft', { amount: formatMoney(s.remaining, currency) }) : t('acct.fee.waiverDone')}</AppText>
+          <AppText variant="bodyStrong" numeric>{s.remaining > 0 ? t('acct.fee.waiverLeft', { amount: formatMoney(s.remaining, currency) }) : t('acct.fee.waiverDone')}</AppText>
           <ProgressBar value={s.progress} tone="positive" accessibilityLabel={t('acct.fee.waiverA11y', { pct: Math.round(s.progress * 100) })} />
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="muted" numeric>
             {t('acct.fee.waiverSpent', { spent: formatMoney(s.spent, currency), threshold: formatMoney(fee.waiverThreshold, currency), date: shortDate(s.lastDate, lang) })}
           </AppText>
         </View>
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   skeleton: { gap: space.lg },
   preview: { alignItems: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   status: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.md },
   waiver: { gap: space.xs, marginTop: space.lg },
   history: { gap: space.xs, marginTop: space.lg },

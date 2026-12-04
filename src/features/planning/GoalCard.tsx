@@ -44,7 +44,7 @@ export function GoalCard({ goal: g, onPress }: { goal: Goal; onPress?: () => voi
           </View>
         </View>
       </View>
-      <AppText variant="caption" tone={late ? 'warning' : 'secondary'} style={styles.note}>
+      <AppText variant="caption" tone={late ? 'warning' : 'secondary'} numeric style={styles.note}>
         {note}
       </AppText>
     </Card>

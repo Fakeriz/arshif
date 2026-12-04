@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   manage: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  flex: { flex: 1, textAlign: 'right' },
+  flex: { flex: 1, minWidth: 0, textAlign: 'right' },
 });

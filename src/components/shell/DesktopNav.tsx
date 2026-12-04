@@ -47,6 +47,7 @@ export function DesktopNav() {
   const { timing } = useMotion();
   const [capture, setCapture] = useState(false);
   const [notif, setNotif] = useState(false);
+  const [hoveredTab, setHoveredTab] = useState<number | null>(null);
   const unread = state.notifications.filter((n) => !n.read).length;
   const active = activeIndex(usePathname());
 
@@ -81,7 +82,7 @@ export function DesktopNav() {
           <Animated.View pointerEvents="none" style={[styles.highlight, { backgroundColor: colors.accent, opacity: measured ? 1 : 0 }, highlight]} />
           {TABS.map((tab, i) => {
             const on = i === active;
-            const fg = on ? colors.onAccent : colors.textSecondary;
+            const fg = on ? colors.onAccent : hoveredTab === i ? colors.text : colors.textSecondary;
             return (
               <PressableScale
                 key={tab.href}
@@ -89,6 +90,7 @@ export function DesktopNav() {
                 accessibilityState={{ selected: on }}
                 aria-selected={on}
                 focusRadius={radius.full}
+                onHoverChange={(h) => setHoveredTab((cur) => (h ? i : cur === i ? null : cur))}
                 onLayout={(e) => {
                   frames.current[i] = { x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width };
                   if (frames.current.filter(Boolean).length === TABS.length && !measured) {

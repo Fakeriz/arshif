@@ -401,7 +401,7 @@ export function OrdersSection({ onNavigate }: { onNavigate?: AdminNavigate }) {
                 ))}
               </View>
             ) : (
-              <AppText variant="h2">{num(filtered.length)}</AppText>
+              <AppText variant="h2" numeric>{num(filtered.length)}</AppText>
             )}
           </View>
           <View style={styles.chips}>
@@ -503,7 +503,7 @@ export function OrdersSection({ onNavigate }: { onNavigate?: AdminNavigate }) {
                     </AppText>
                     <View style={styles.line}>
                       {r.granted_until && (
-                        <AppText variant="caption" tone="secondary" style={styles.flex}>
+                        <AppText variant="caption" tone="secondary" numeric style={styles.flex}>
                           {o.until(date(r.granted_until))}
                         </AppText>
                       )}
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
-    minHeight: 28,
+    minHeight: 36,
     paddingHorizontal: space.sm,
     borderRadius: radius.control,
     borderWidth: StyleSheet.hairlineWidth,

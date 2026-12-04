@@ -436,8 +436,8 @@ const styles = StyleSheet.create({
     outlineStyle: 'none',
   } as object,
   closeBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',

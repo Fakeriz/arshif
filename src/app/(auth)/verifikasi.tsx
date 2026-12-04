@@ -10,7 +10,7 @@ import { NewPassword } from '@/features/auth/password';
 import { useT, type MsgKey } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { layout, radius, space } from '@/theme/tokens';
 
 const RESEND_SECONDS = 60;
 
@@ -106,14 +106,14 @@ export default function VerifikasiScreen() {
 
   if (!email) {
     return (
-      <Screen>
+      <Screen maxWidth={layout.maxContentWidth}>
         <EmptyState kind="error" title={t('auth.verify.title')} message={t('auth.verify.missingEmail')} actionLabel={t('auth.verify.changeEmail')} onAction={changeEmail} />
       </Screen>
     );
   }
 
   return (
-    <Screen centered>
+    <Screen centered maxWidth={layout.maxContentWidth}>
       <View style={styles.head}>
         <View style={[styles.badge, { backgroundColor: colors.surfaceSunken }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Icon icon={recovery ? KeyRound : MailCheck} color={colors.textSecondary} />

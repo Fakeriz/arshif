@@ -25,16 +25,16 @@ export function UtilizationBlock({ u, compact }: { u: Utilization; compact?: boo
         </AppText>
       </View>
       <ProgressBar value={u.ratio} accessibilityLabel={label} />
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="muted" numeric>
         {t('acct.limit.usedOf', { used: formatMoney(u.used, u.currency), limit: formatMoney(u.limit, u.currency) })}
       </AppText>
       {u.scope === 'group' && !compact && (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="muted" numeric>
           {t('acct.limit.groupNote', { count: u.members ?? 0 })}
         </AppText>
       )}
       {!!u.skipped && (
-        <AppText variant="caption" tone="warning">
+        <AppText variant="caption" tone="warning" numeric>
           {t('acct.limit.skipped', { count: u.skipped })}
         </AppText>
       )}
@@ -45,5 +45,5 @@ export function UtilizationBlock({ u, compact }: { u: Utilization; compact?: boo
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
 });

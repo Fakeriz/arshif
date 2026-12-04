@@ -1,8 +1,9 @@
+import { TrendingUp } from 'lucide-react-native';
 import { useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { AppText, Chip } from '@/components/ui';
+import { AppText, Chip, Icon } from '@/components/ui';
 import type { NetWorthSnapshot } from '@/data/assets';
 import { useI18n } from '@/i18n';
 import { convertSnapshot } from '@/lib/assets';
@@ -10,7 +11,7 @@ import { areaUnder, datedLinePoints, smoothPath } from '@/lib/chart';
 import { addDays, shortDate } from '@/lib/dates';
 import { formatCompact, formatMoney } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
-import { chartArea, radius, space } from '@/theme/tokens';
+import { chartArea, layout, radius, space } from '@/theme/tokens';
 
 const HEIGHT = 120;
 const PERIODS = ['1M', '3M', '12M'] as const;
@@ -45,9 +46,14 @@ export function NetWorthChart({
 
   if (allSeries.length < 2) {
     return (
-      <AppText variant="caption" tone="secondary">
-        {t('assets.chartEmpty')}
-      </AppText>
+      <View style={[styles.empty, fill && styles.fill, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
+        <View style={[styles.emptyHalo, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <Icon icon={TrendingUp} color={palette.textSecondary} size={20} />
+        </View>
+        <AppText variant="caption" tone="secondary" align="center" style={styles.emptyText}>
+          {t('assets.chartEmpty')}
+        </AppText>
+      </View>
     );
   }
 
@@ -147,4 +153,23 @@ const styles = StyleSheet.create({
   periods: { flexDirection: 'row', gap: space.xs },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
   masked: { borderRadius: radius.inset, alignItems: 'center', justifyContent: 'center' },
+  empty: {
+    minHeight: HEIGHT,
+    borderRadius: radius.inset,
+    borderWidth: layout.hairline,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+  },
+  emptyHalo: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    borderWidth: layout.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyText: { maxWidth: 260 },
 });

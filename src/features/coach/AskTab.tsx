@@ -107,7 +107,7 @@ function AskChat() {
       <AppText variant="caption" tone="secondary" align="center">
         {t('coach.ask.privacy')}
       </AppText>
-      <AppText variant="caption" tone={out ? 'warning' : 'muted'} align="center" aria-live="polite">
+      <AppText variant="caption" tone={out ? 'warning' : 'muted'} numeric align="center" aria-live="polite">
         {out ? t('coach.ask.outOfQuota') : t('coach.ask.left', { count: left })}
       </AppText>
 
@@ -217,6 +217,6 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
   tip: { flexDirection: 'row', gap: space.sm, padding: space.md, borderRadius: radius.md, alignItems: 'flex-start' },
   coach: { alignSelf: 'flex-start', borderBottomLeftRadius: radius.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   composer: { gap: space.xs + 2 },
 });

@@ -84,7 +84,7 @@ export default function Converter() {
           </AppText>
         </View>
       </Card>
-      <AppText variant="caption" tone="secondary">
+      <AppText variant="caption" tone="secondary" numeric>
         {t('tools.fx.rateLine', { from, to, rate: rateText(rate, decimal), date: shortDate(date, lang) })}
       </AppText>
       <AppText variant="caption" tone="muted">
@@ -95,7 +95,7 @@ export default function Converter() {
           <Card padding="lg">
             <View style={styles.basisHead}>
               <View style={styles.flex}>
-                <AppText variant="caption" tone="secondary">
+                <AppText variant="caption" tone="secondary" numeric>
                   {t('tools.fx.basisSummary', { count: fxSummary.totalCount, remit: fxSummary.remittanceCount })}
                 </AppText>
                 <AppText variant="h2" numeric>

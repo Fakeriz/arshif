@@ -69,7 +69,7 @@ export function BillCalendar({
     <Card padding="md">
       <View style={styles.head}>
         <NavButton label={t('plan.bills.prevMonth')} icon={ChevronLeft} onPress={() => shift(-1)} />
-        <AppText variant="bodyStrong" accessibilityRole="header" accessibilityLiveRegion="polite">
+        <AppText variant="bodyStrong" numeric accessibilityRole="header" accessibilityLiveRegion="polite">
           {`${CALENDARS[lang].months[month.m - 1]} ${month.y}`}
         </AppText>
         <NavButton label={t('plan.bills.nextMonth')} icon={ChevronRight} onPress={() => shift(1)} />
@@ -153,7 +153,7 @@ export function BillCalendar({
       {picked.length > 0 && (
         <View style={[styles.picked, { borderTopColor: colors.border }]}>
           {picked.map((e) => (
-            <PressableScale key={e.bill.id} onPress={() => onPressBill(e.bill)} accessibilityLabel={`${e.bill.name}, ${formatMoney(e.bill.amount, e.bill.currency)}, ${statusLabel(e.status)}`} style={styles.pickedRow}>
+            <PressableScale key={e.bill.id} onPress={() => onPressBill(e.bill)} focusRadius={radius.sm} accessibilityLabel={`${e.bill.name}, ${formatMoney(e.bill.amount, e.bill.currency)}, ${statusLabel(e.status)}`} style={styles.pickedRow}>
               <View style={[styles.dot, { backgroundColor: tone[e.status] }]} />
               <AppText variant="body" numberOfLines={1} style={styles.flex}>
                 {e.bill.name}

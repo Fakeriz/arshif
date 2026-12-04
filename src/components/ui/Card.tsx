@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -19,19 +19,21 @@ export type CardProps = {
 
 export function Card({ children, variant = 'glass', padding = 'lg', onPress, accessibilityLabel, style }: CardProps) {
   const { colors } = useTheme();
+  const [hovered, setHovered] = useState(false);
   // Talmo .card: 18px atas, 20px sisi; padding lain tetap seragam.
   // Talmo .card: sisi 20 untuk semua kartu agar isi kartu bertumpuk sejajar; md hanya merapatkan atas-bawah.
   const pad: ViewStyle =
     padding === 0 ? { padding: 0 } : padding === 'lg' ? { paddingVertical: 18, paddingHorizontal: space.xl } : padding === 'md' ? { paddingVertical: space.md, paddingHorizontal: space.xl } : { padding: space[padding] };
+  const hoverBorder: ViewStyle | undefined = onPress && hovered ? { borderColor: colors.borderStrong, borderWidth: layout.hairline } : undefined;
   const body =
     variant === 'glass' ? (
-      <GlassView radius={radius.lg} style={[pad, style]} accessibilityLabel={onPress ? undefined : accessibilityLabel}>
+      <GlassView radius={radius.lg} style={onPress ? [pad, style, hoverBorder] : [pad, style]} accessibilityLabel={onPress ? undefined : accessibilityLabel}>
         {children}
       </GlassView>
     ) : (
       <View
         accessibilityLabel={onPress ? undefined : accessibilityLabel}
-        style={[{ borderRadius: radius.lg, borderWidth: layout.hairline, borderColor: colors.borderStrong }, pad, style]}
+        style={[{ borderRadius: radius.lg, borderWidth: layout.hairline, borderColor: colors.borderStrong }, pad, style, hoverBorder]}
       >
         {children}
       </View>
@@ -39,7 +41,7 @@ export function Card({ children, variant = 'glass', padding = 'lg', onPress, acc
 
   if (!onPress) return body;
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel} focusRadius={radius.lg} scaleTo={0.985}>
+    <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel} focusRadius={radius.lg} scaleTo={0.985} hoverLift={2} onHoverChange={setHovered}>
       {body}
     </PressableScale>
   );

@@ -64,7 +64,7 @@ const auth: Messages['auth'] = {
     tour: 'Kenali Arshif dahulu',
     note: 'Log masuk dengan Google, kod e-mel, atau kata laluan.',
     open: 'Buka pengenalan Arshif',
-    swipe: 'Leret ke atas untuk meneroka',
+    swipe: 'Leret ke atas untuk melihat cara ia berfungsi',
   },
   tour: {
     skip: 'Langkau',

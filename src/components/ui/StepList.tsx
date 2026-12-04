@@ -55,7 +55,7 @@ export function StepList({ steps, done, onChange }: StepListProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44 },
   mark: { width: 22, height: 22, borderRadius: radius.full, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   fill: { ...StyleSheet.absoluteFill },
 });

@@ -1,14 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Clock, CreditCard, TriangleAlert, Wallet } from 'lucide-react-native';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { DESKTOP_WIDE, GridCell, GridRow } from '@/components/shell/DesktopGrid';
-import { Screen } from '@/components/shell/Screen';
 import { HeaderMenu } from '@/components/shell/HeaderActions';
+import { usePaywall } from '@/components/shell/Paywall';
+import { Screen } from '@/components/shell/Screen';
 import { TabHeader } from '@/components/shell/TabHeader';
 import { AppText, AssetIcon, BalanceText, Card, CurrencyText, EmptyState, Group, Icon, ListCard, ListItem, Skeleton, StatTile, Toggle, TrendBadge } from '@/components/ui';
-import { AssetForm } from '@/features/assets/AssetForm';
 import { NetWorthChart } from '@/features/assets/NetWorthChart';
 import { priceLabel, quantityLabel } from '@/features/assets/view';
 import { MissingRatesBanner } from '@/features/fx/MissingRatesBanner';
@@ -27,12 +26,12 @@ import { useLimits } from '@/state/limits';
 import { useNetWorth, useNetWorthSnapshot } from '@/state/netWorth';
 import { usePlanning } from '@/state/planning';
 import { InkCard, useTheme } from '@/theme/ThemeProvider';
-import { layout, radius, space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
 
-/** Tab Aset: kekayaan bersih dan rinciannya (brief Fase Aset §6). Angka total sama dengan Home. */
 export default function AsetScreen() {
   const { t, lang } = useI18n();
   const router = useRouter();
+  const paywall = usePaywall();
   const { colors } = useTheme();
   const { state, dispatch, reload: storeReload, refreshing: storeRefreshing } = useStore();
   const limits = useLimits();
@@ -40,11 +39,9 @@ export default function AsetScreen() {
   const { assets, prices, snapshots, status, refreshing: assetsRefreshing, pendingPriceKeys, reload } = useAssets();
   const nw = useNetWorth();
   useNetWorthSnapshot(nw);
-  const [form, setForm] = useState(false);
-  const [formKey, setFormKey] = useState(0);
-  const openForm = () => {
-    setFormKey((k) => k + 1);
-    setForm(true);
+  const openCreate = () => {
+    if (limits.assets) paywall(t('assets.limitReason'));
+    else router.push('/aset/form');
   };
   const now = Date.now();
   const currency = nw.currency;
@@ -64,7 +61,6 @@ export default function AsetScreen() {
     void planning.reload();
   };
 
-  // Satu kartu tinta per layar: angka terpenting Aset (docs/design.md 2.4).
   const hero = (
     <InkCard style={styles.hero}>
       <AppText variant="caption" tone="secondary">
@@ -72,12 +68,12 @@ export default function AsetScreen() {
       </AppText>
       <BalanceText amount={nw.total} currency={currency} hidden={state.hideBalance} />
       {change && !state.hideBalance && (
-        <>
+        <View style={styles.heroMeta}>
           <TrendBadge value={pctChange(nw.total - change.amount, nw.total)} />
-          <AppText variant="caption" tone="muted" align="center">
+          <AppText variant="caption" tone="muted" align="center" numeric>
             {t('assets.change', { amount: formatMoney(change.amount, currency, 'always'), date: shortDate(change.since, lang) })}
           </AppText>
-        </>
+        </View>
       )}
     </InkCard>
   );
@@ -149,9 +145,7 @@ export default function AsetScreen() {
     </>
   );
   const assetsGroup = (
-    <Group
-      label={t('assets.sectionAssets')}
-    >
+    <Group label={t('assets.sectionAssets')}>
       <ListCard>
         <ListItem
           leading={<AssetIcon kind="cash" />}
@@ -204,9 +198,19 @@ export default function AsetScreen() {
           );
         })}
       </ListCard>
-      {assets.length === 0 && <EmptyState compact title={t('assets.emptyTitle')} message={t('assets.emptyMessage')} />}
+      {assets.length === 0 && (
+        <Card padding="md">
+          <EmptyState
+            compact
+            title={t('assets.emptyTitle')}
+            message={t('assets.emptyMessage')}
+            actionLabel={t('assets.add')}
+            onAction={openCreate}
+          />
+        </Card>
+      )}
       {nw.unvalued > 0 && (
-        <AppText variant="caption" tone="secondary">
+        <AppText variant="caption" tone="secondary" numeric>
           {t('assets.unvalued', { count: nw.unvalued })}
         </AppText>
       )}
@@ -258,9 +262,8 @@ export default function AsetScreen() {
         title={t('shell.assets.title')}
         subtitle={t('shell.assets.subtitle')}
         right={
-          // Tambah aset + pengaturan tampilan aset (menu titik tiga), bukan di tengah layar.
           <View style={styles.headerRight}>
-            {status === 'ready' && <AddButton label={t('assets.add')} limited={limits.assets} reason={t('assets.limitReason')} onPress={openForm} />}
+            {status === 'ready' && <AddButton label={t('assets.add')} limited={limits.assets} reason={t('assets.limitReason')} onPress={openCreate} />}
             <HeaderMenu>
               {() => (
                 <ListItem
@@ -278,45 +281,78 @@ export default function AsetScreen() {
         <EmptyState kind="error" title={t('assets.loadErrorTitle')} message={t('assets.loadErrorMessage')} actionLabel={t('common.retry')} onAction={refresh} />
       ) : status !== 'ready' ? (
         <View style={styles.skeleton} accessibilityLabel={t('assets.loading')} aria-busy>
-          <Skeleton height={96} radius={radius.lg} />
-          <Skeleton height={160} radius={radius.lg} />
-          <Skeleton height={200} radius={radius.lg} />
-        </View>
-      ) : (
-        <>
           {desktop ? (
-            // Desktop: kartu tinta + ringkasan di samping grafik kekayaan, lalu aset dan utang berdampingan.
             <>
               <GridRow>
                 <GridCell span={5} order={0}>
-                  {hero}
-                  {tiles}
+                  <Skeleton height={148} radius={radius.card} />
+                  <View style={styles.tiles}>
+                    <View style={styles.skeletonTile}>
+                      <Skeleton height={116} radius={radius.lg} />
+                    </View>
+                    <View style={styles.skeletonTile}>
+                      <Skeleton height={116} radius={radius.lg} />
+                    </View>
+                  </View>
                 </GridCell>
                 <GridCell span={7} order={1}>
-                  {chart}
+                  <Skeleton height={280} radius={radius.lg} />
                 </GridCell>
               </GridRow>
-              {banners}
-              <GridRow style={styles.top}>
+              <GridRow>
                 <GridCell span={7} order={2}>
-                  {assetsGroup}
+                  <Skeleton height={200} radius={radius.lg} />
                 </GridCell>
                 <GridCell span={5} order={3}>
-                  {debtsGroup}
+                  <Skeleton height={120} radius={radius.lg} />
                 </GridCell>
               </GridRow>
             </>
           ) : (
             <>
-              {hero}
-              {tiles}
-              {chart}
-              {banners}
-              {assetsGroup}
-              {debtsGroup}
+              <Skeleton height={148} radius={radius.card} />
+              <View style={styles.tiles}>
+                <View style={styles.skeletonTile}>
+                  <Skeleton height={116} radius={radius.lg} />
+                </View>
+                <View style={styles.skeletonTile}>
+                  <Skeleton height={116} radius={radius.lg} />
+                </View>
+              </View>
+              <Skeleton height={176} radius={radius.lg} />
+              <Skeleton height={180} radius={radius.lg} />
             </>
           )}
-          <AssetForm key={formKey} visible={form} onClose={() => setForm(false)} />
+        </View>
+      ) : desktop ? (
+        <>
+          <GridRow>
+            <GridCell span={5} order={0}>
+              {hero}
+              {tiles}
+            </GridCell>
+            <GridCell span={7} order={1}>
+              {chart}
+            </GridCell>
+          </GridRow>
+          {banners}
+          <GridRow style={styles.top}>
+            <GridCell span={7} order={2}>
+              {assetsGroup}
+            </GridCell>
+            <GridCell span={5} order={3}>
+              {debtsGroup}
+            </GridCell>
+          </GridRow>
+        </>
+      ) : (
+        <>
+          {hero}
+          {tiles}
+          {chart}
+          {banners}
+          {assetsGroup}
+          {debtsGroup}
         </>
       )}
     </Screen>
@@ -325,15 +361,17 @@ export default function AsetScreen() {
 
 const styles = StyleSheet.create({
   skeleton: { gap: space.lg },
+  skeletonTile: { flexGrow: 1, flexBasis: 0, minWidth: 148 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  hero: { alignItems: 'center', gap: space.xs, borderRadius: radius.card, padding: layout.cardPadding, paddingVertical: space.xl },
+  hero: { alignItems: 'center', gap: space.sm, borderRadius: radius.card, paddingVertical: space.xxl, paddingHorizontal: space.xl },
+  heroMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space.sm, marginTop: space.xxs },
   cardBody: { gap: space.md },
   banner: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  flex: { flex: 1, gap: space.xxs },
+  flex: { flex: 1, minWidth: 0, gap: space.xxs },
   // Setinggi baris ListItem supaya kartu kosong sama dengan kartu satu baris.
   note: { paddingVertical: 18 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   top: { alignItems: 'flex-start' },
   fill: { flex: 1 },
-  assetTrailing: { alignItems: 'flex-end', gap: 2 },
+  assetTrailing: { alignItems: 'flex-end', flexShrink: 0, gap: 2 },
 });

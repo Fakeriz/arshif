@@ -64,7 +64,7 @@ export function PriceAlertCard({ asset }: { asset: Asset }) {
         </View>
         {alert && !alert.triggeredAt && (
           <>
-            <AppText variant="body">{t('assets.alert.active', { pct: fmtPct(alert.pct), base })}</AppText>
+            <AppText variant="body" numeric>{t('assets.alert.active', { pct: fmtPct(alert.pct), base })}</AppText>
             <AppText variant="caption" tone="secondary">
               {t('assets.alert.hourly')}
             </AppText>
@@ -73,7 +73,7 @@ export function PriceAlertCard({ asset }: { asset: Asset }) {
         )}
         {alert?.triggeredAt && (
           <>
-            <AppText variant="body">{t('assets.alert.triggered', { pct: fmtPct(alert.pct), time: isoDateTimeLabel(alert.triggeredAt, lang) })}</AppText>
+            <AppText variant="body" numeric>{t('assets.alert.triggered', { pct: fmtPct(alert.pct), time: isoDateTimeLabel(alert.triggeredAt, lang) })}</AppText>
             <View style={styles.row}>
               <Button label={t('assets.alert.rearm')} variant="secondary" size="md" disabled={busy} onPress={() => void run(() => saveAlert(asset.id, alert.pct), t('assets.alert.saved'))} />
               <Button label={t('assets.alert.remove')} variant="ghost" size="md" disabled={busy} onPress={() => void run(() => removeAlert(alert.id), t('assets.alert.removed'))} />

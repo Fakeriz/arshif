@@ -1,6 +1,6 @@
 const coach = {
   title: 'Coach',
-  subtitle: 'Gambaran jujur soal kesehatan keuanganmu',
+  subtitle: 'Skor dan rincian kesehatan keuanganmu',
   errorTitle: 'Coach gagal dimuat',
   errorMessage: 'Periksa koneksimu lalu coba lagi. Datamu aman.',
   loading: 'Memuat Coach',

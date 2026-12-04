@@ -13,6 +13,7 @@ import { useT } from '@/i18n';
 import { formatMoney } from '@/lib/money';
 import { monthsFree, PRICES, type CheckoutCurrency } from '@/lib/pricing';
 import { useSession } from '@/state/session';
+import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
 const CURRENCIES: CheckoutCurrency[] = ['IDR', 'MYR', 'USD'];
@@ -25,6 +26,7 @@ export default function PricingScreen() {
   const router = useRouter();
   const t = useT();
   const desktop = useDesktop();
+  const { colors } = useTheme();
   const { session } = useSession();
   const [currency, setCurrency] = useState<CheckoutCurrency>('IDR');
   const [faq, setFaq] = useState<(typeof FAQ)[number] | null>(null);
@@ -84,13 +86,34 @@ export default function PricingScreen() {
       <AppText variant="h2" accessibilityRole="header">
         {t('billing.pricing.faqTitle')}
       </AppText>
-      <Card padding="md">
-        <Accordion
-          items={FAQ.map((k) => ({ key: k, title: t(`billing.pricing.faq.${k}.q`), body: t(`billing.pricing.faq.${k}.a`) }))}
-          value={faq}
-          onChange={setFaq}
-        />
-      </Card>
+      {desktop ? (
+        <Card padding="lg">
+          {FAQ.map((k, i) => (
+            <View
+              key={k}
+              style={[
+                styles.faqRow,
+                i === 0 && styles.faqFirst,
+                i === FAQ.length - 1 && styles.faqLast,
+                i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+              ]}
+            >
+              <AppText variant="bodyStrong">{t(`billing.pricing.faq.${k}.q`)}</AppText>
+              <AppText variant="body" tone="secondary">
+                {t(`billing.pricing.faq.${k}.a`)}
+              </AppText>
+            </View>
+          ))}
+        </Card>
+      ) : (
+        <Card padding="md">
+          <Accordion
+            items={FAQ.map((k) => ({ key: k, title: t(`billing.pricing.faq.${k}.q`), body: t(`billing.pricing.faq.${k}.a`) }))}
+            value={faq}
+            onChange={setFaq}
+          />
+        </Card>
+      )}
       <AppText variant="caption" tone="muted">
         {t('billing.pricing.globalNote')}
       </AppText>
@@ -105,4 +128,7 @@ const styles = StyleSheet.create({
   top: { alignItems: 'flex-start' },
   hero: { gap: space.sm, paddingTop: space.md },
   chips: { flexDirection: 'row', gap: space.sm },
+  faqRow: { gap: space.xs, paddingVertical: space.md },
+  faqFirst: { paddingTop: 0 },
+  faqLast: { paddingBottom: 0 },
 });

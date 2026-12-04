@@ -40,7 +40,7 @@ export function DebtCard({ debt: d, onPress }: { debt: Debt; onPress?: () => voi
         </View>
       </View>
       {meta ? (
-        <AppText variant="caption" tone="secondary" style={styles.meta}>
+        <AppText variant="caption" tone="secondary" numeric style={styles.meta}>
           {meta}
         </AppText>
       ) : null}

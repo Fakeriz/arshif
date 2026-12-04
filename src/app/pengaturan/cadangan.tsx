@@ -194,7 +194,7 @@ function Cadangan() {
         </AppText>
         <AppText variant="h2">{schedule?.lastAt ? date(schedule.lastAt) : t('settings.backup.never')}</AppText>
         {due && schedule?.lastAt ? (
-          <AppText variant="caption" tone="warning" aria-live="polite">
+          <AppText variant="caption" tone="warning" numeric aria-live="polite">
             {t('settings.backup.due', { days })}
           </AppText>
         ) : null}
@@ -211,7 +211,7 @@ function Cadangan() {
         </ListCard>
         {creating ? (
           <View style={styles.progress} accessibilityLabel={t('settings.backup.collecting', creating)} aria-busy>
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="caption" tone="secondary" numeric>
               {t('settings.backup.collecting', creating)}
             </AppText>
             <ProgressBar value={creating.done / Math.max(1, creating.total)} tone="accent" />
@@ -256,7 +256,7 @@ function Cadangan() {
 
       {restoring ? (
         <View style={styles.progress} accessibilityLabel={t('settings.backup.restoring', restoring)} aria-busy>
-          <AppText variant="caption" tone="secondary">
+          <AppText variant="caption" tone="secondary" numeric>
             {t('settings.backup.restoring', restoring)}
           </AppText>
           <ProgressBar value={restoring.done / Math.max(1, restoring.total)} tone="accent" />

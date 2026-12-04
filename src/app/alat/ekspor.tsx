@@ -109,7 +109,7 @@ function Exports() {
               {t('tools.export.rangeError')}
             </AppText>
           )}
-          <AppText variant="body" tone="secondary">
+          <AppText variant="body" tone="secondary" numeric>
             {rangeOk ? t('tools.export.rangePreview', { count: inRange }) : ''}
           </AppText>
           <Button

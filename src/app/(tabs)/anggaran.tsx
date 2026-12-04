@@ -90,13 +90,13 @@ export default function AnggaranScreen() {
           {t('budget.perDay')}
         </AppText>
       </View>
-      <AppText variant="caption" tone="secondary">
+      <AppText variant="caption" tone="secondary" numeric>
         {transactions.length === 0
           ? t('budget.untouched')
           : t('budget.remaining', { amount: formatMoney(Math.max(0, b.flexLimit - b.flexSpent), mainCurrency), days: b.period.daysLeft })}
       </AppText>
       {b.flexLimit > 0 && (
-        <AppText variant="caption" tone="muted" style={styles.paceNote}>
+        <AppText variant="caption" tone="muted" numeric style={styles.paceNote}>
           {t('budget.paceExplain', {
             used: Math.round((b.flexSpent / b.flexLimit) * 100),
             elapsed: Math.round((b.period.elapsedDays / b.period.totalDays) * 100),
@@ -106,6 +106,7 @@ export default function AnggaranScreen() {
       {paydayProj && paydayProj.totalItems > 0 && (
         <PressableScale
           onPress={() => router.push('/rencana/tagihan')}
+          focusRadius={radius.sm}
           accessibilityLabel={t('budget.paydayDueLine', { amount: formatMoney(paydayProj.totalDueMain, mainCurrency), date: shortDate(paydayProj.nextPayday, lang) })}
           style={[styles.paydayRow, { borderTopColor: themeColors.border }]}
         >
@@ -204,11 +205,11 @@ export default function AnggaranScreen() {
 
 const styles = StyleSheet.create({
   skeleton: { gap: space.lg },
-  safeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  safeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   safeRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, marginVertical: space.sm },
   note: { marginTop: space.md },
   paceNote: { marginTop: space.xs },
-  paydayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 36 },
+  paydayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, minHeight: 44 },
   flex: { flex: 1, minWidth: 0 },
   fill: { flex: 1, justifyContent: 'center' },
   // Desktop: kartu terakhir di kolom mengisi sisa tinggi baris, jadi bawah kartu sejajar.

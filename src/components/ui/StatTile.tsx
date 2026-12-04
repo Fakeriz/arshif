@@ -100,9 +100,12 @@ export function StatTile({
   );
 }
 
-/** Tile setengah lebar: nominal panjang (mis. Rp 44.365.605) mengecil agar tidak terpotong "…". */
+/** Tile setengah lebar: nominal panjang mengecil agar tidak terpotong "…" di web maupun ponsel sempit. */
 function fitStyle(text: string) {
-  return text.length <= 11 ? undefined : text.length <= 14 ? { fontSize: 17, lineHeight: 22 } : { fontSize: 15, lineHeight: 20 };
+  if (text.length <= 10) return undefined;
+  if (text.length <= 12) return { fontSize: 16, lineHeight: 22 };
+  if (text.length <= 15) return { fontSize: 14, lineHeight: 20 };
+  return { fontSize: 13, lineHeight: 18 };
 }
 
 const styles = StyleSheet.create({

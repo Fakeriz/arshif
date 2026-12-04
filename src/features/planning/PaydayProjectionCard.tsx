@@ -17,7 +17,7 @@ export function PaydayProjectionCard({ projection, mainCurrency }: { projection:
       <Card>
         <View style={styles.head}>
           <View style={styles.flex}>
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="caption" tone="secondary" numeric>
               {t('plan.bills.projectionUntil', { date: shortDate(projection.nextPayday, lang), count: projection.totalItems })}
             </AppText>
             <AppText variant="h2" numeric>
@@ -34,7 +34,7 @@ export function PaydayProjectionCard({ projection, mainCurrency }: { projection:
           />
         </View>
         {projection.unassignedCount > 0 && (
-          <AppText variant="caption" tone="muted" style={styles.note}>
+          <AppText variant="caption" tone="muted" numeric style={styles.note}>
             {t('plan.bills.unassignedDue', {
               count: projection.unassignedCount,
               amount: formatMoney(projection.unassignedDueMain, mainCurrency),

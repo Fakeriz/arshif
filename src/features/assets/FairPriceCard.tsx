@@ -77,8 +77,8 @@ export function FairPriceCard({ asset }: { asset: Asset }) {
         {result ? (
           <View style={styles.result} accessibilityLiveRegion="polite">
             <Badge label={t(`assets.fair.verdict.${result.verdict}`)} />
-            <AppText variant="bodyStrong">{t('assets.fair.range', { low: money(result.targetLow), high: money(result.targetHigh), unit })}</AppText>
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="bodyStrong" numeric>{t('assets.fair.range', { low: money(result.targetLow), high: money(result.targetHigh), unit })}</AppText>
+            <AppText variant="caption" tone="secondary" numeric>
               {t('assets.fair.now', { price: money(result.livePrice), unit })}
             </AppText>
             {result.reasons.map((r) => (
@@ -104,7 +104,7 @@ export function FairPriceCard({ asset }: { asset: Asset }) {
           disabled={busy || (!locked && left <= 0)}
           onPress={() => void ask()}
         />
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="muted" numeric>
           {locked ? t('coach.ask.reason') : `${t('assets.fair.privacy')} ${t('coach.ask.left', { count: left })}.`}
         </AppText>
         <AppText variant="caption" tone="muted">
@@ -118,6 +118,6 @@ export function FairPriceCard({ asset }: { asset: Asset }) {
 const styles = StyleSheet.create({
   body: { gap: space.md },
   title: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   result: { gap: space.sm, alignItems: 'flex-start' },
 });

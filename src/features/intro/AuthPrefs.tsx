@@ -1,4 +1,5 @@
 import { Check, Globe, Moon, Sun } from 'lucide-react-native';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HeaderButton, HeaderMenu } from '@/components/shell/HeaderActions';
@@ -16,6 +17,7 @@ import { withThemeTransition } from '@/theme/viewTransition';
 export function AuthPrefs() {
   const { t, lang, setLang } = useI18n();
   const { colors, scheme, setMode } = useTheme();
+  const [hoveredLang, setHoveredLang] = useState<string | null>(null);
   const dark = scheme === 'dark';
   const current = LANGS.find((l) => l.key === lang);
 
@@ -25,12 +27,14 @@ export function AuthPrefs() {
         {(close) =>
           LANGS.map((l, i) => {
             const selected = l.key === lang;
+            const hovered = hoveredLang === l.key;
             return (
               <PressableScale
                 key={l.key}
                 accessibilityRole="button"
                 accessibilityLabel={l.nativeName}
                 accessibilityState={{ selected }}
+                onHoverChange={(h) => setHoveredLang((cur) => (h ? l.key : cur === l.key ? null : cur))}
                 onPress={() => {
                   if (!selected) {
                     haptic('selection');
@@ -41,7 +45,13 @@ export function AuthPrefs() {
                 focusRadius={radius.sm}
                 scaleTo={0.985}
               >
-                <View style={[styles.item, i < LANGS.length - 1 && { borderBottomWidth: layout.hairline, borderBottomColor: colors.border }]}>
+                <View
+                  style={[
+                    styles.item,
+                    i < LANGS.length - 1 && { borderBottomWidth: layout.hairline, borderBottomColor: colors.border },
+                    hovered && [styles.itemHover, { backgroundColor: colors.fill }],
+                  ]}
+                >
                   <AppText variant={selected ? 'bodyStrong' : 'body'} style={styles.flex} numberOfLines={1}>
                     {l.nativeName}
                   </AppText>
@@ -67,5 +77,6 @@ export function AuthPrefs() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.sm },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingVertical: space.sm },
+  itemHover: { marginHorizontal: -space.xs, paddingHorizontal: space.xs, borderRadius: radius.sm },
   flex: { flex: 1 },
 });

@@ -40,6 +40,7 @@ export function AmountInput({
   const m = currencyMeta(currency);
   const name = currencyName(t, currency);
   const [text, setText] = useState(() => (value == null ? '' : formatNumber(value, currency)));
+  const [currencyHovered, setCurrencyHovered] = useState(false);
   const emittedRef = useRef<number | null>(value);
   const currencyRef = useRef(currency);
 
@@ -63,16 +64,21 @@ export function AmountInput({
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="overline" tone="muted" uppercase align="center">
+      <AppText variant="overline" tone="muted" align="center">
         {label}
       </AppText>
       <View style={styles.row}>
         {onPressCurrency ? (
           <PressableScale
             onPress={onPressCurrency}
+            onHoverChange={setCurrencyHovered}
+            hitSlop={4}
             accessibilityLabel={t('common.currencyTap', { name })}
             focusRadius={radius.full}
-            style={[styles.currency, { backgroundColor: colors.track, borderColor: colors.glassBorder }]}
+            style={[
+              styles.currency,
+              { backgroundColor: colors.track, borderColor: currencyHovered ? colors.borderStrong : colors.glassBorder },
+            ]}
           >
             <AppText variant="bodyStrong">{m.code}</AppText>
             <Icon icon={ChevronDown} color={colors.textSecondary} size={layout.iconSize.sm} />
@@ -123,6 +129,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
+    minHeight: 40,
     paddingHorizontal: space.md,
     paddingVertical: space.xs + 2,
     borderRadius: radius.full,

@@ -43,7 +43,7 @@ export default function InvoiceList() {
       }>
       <Tabs accessibilityLabel={t('inv.kind')} value={kind} onChange={setKind} items={[{ key: 'invoice', label: t('inv.invoices') }, { key: 'quote', label: t('inv.quotes') }]} />
       {limit !== null && (
-        <AppText variant="caption" tone={limited ? 'warning' : 'secondary'}>
+        <AppText variant="caption" tone={limited ? 'warning' : 'secondary'} numeric>
           {t('inv.quotaLine', { used: Math.min(used, limit), limit })}
         </AppText>
       )}
@@ -71,7 +71,7 @@ export default function InvoiceList() {
                 </AppText>
               </View>
               <View style={styles.row}>
-                <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
+                <AppText variant="caption" tone="secondary" numeric numberOfLines={1} style={styles.flex}>
                   {inv.dueDate
                     ? t(kind === 'invoice' ? 'inv.rowDue' : 'inv.rowValid', { number: inv.number, date: shortDate(inv.dueDate, lang) })
                     : `${inv.number} · ${shortDate(inv.issueDate, lang)}`}

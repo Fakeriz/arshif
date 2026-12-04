@@ -2,7 +2,7 @@ import type { Messages } from '../id';
 
 const coach: Messages['coach'] = {
   title: 'Coach',
-  subtitle: 'An honest look at your financial health',
+  subtitle: 'Your financial health score and breakdown',
   errorTitle: 'Coach failed to load',
   errorMessage: 'Check your connection and try again. Your data is safe.',
   loading: 'Loading Coach',

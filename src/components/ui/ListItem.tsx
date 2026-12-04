@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -41,8 +41,17 @@ export function ListItem({
   accessibilityLabel,
 }: ListItemProps) {
   const { colors } = useTheme();
+  const [hovered, setHovered] = useState(false);
+  const hoverRow = !!onPress && hovered && !selected;
   const content = (
-    <View style={[styles.row, divider && { borderBottomWidth: layout.hairline, borderBottomColor: colors.border }, selected && [styles.selected, { backgroundColor: colors.accentSoft }]]}>
+    <View
+      style={[
+        styles.row,
+        divider && { borderBottomWidth: layout.hairline, borderBottomColor: colors.border },
+        selected && [styles.selected, { backgroundColor: colors.accentSoft }],
+        hoverRow && [styles.selected, { backgroundColor: colors.fill }],
+      ]}
+    >
       {leading}
       <View style={styles.body}>
         <AppText variant="bodyStrong" numberOfLines={1}>
@@ -70,13 +79,17 @@ export function ListItem({
           )}
         </View>
       )}
-      {chevron && <Icon icon={ChevronRight} color={colors.textMuted} size={layout.iconSize.md} />}
+      {chevron && (
+        <View style={onPress && hovered ? styles.chevronHover : undefined}>
+          <Icon icon={ChevronRight} color={colors.textMuted} size={layout.iconSize.md} />
+        </View>
+      )}
     </View>
   );
 
   if (!onPress) return <View accessibilityLabel={accessibilityLabel}>{content}</View>;
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel ?? title} aria-selected={selected} focusRadius={radius.md} scaleTo={0.985}>
+    <PressableScale onPress={onPress} onHoverChange={setHovered} accessibilityLabel={accessibilityLabel ?? title} aria-selected={selected} focusRadius={radius.md} scaleTo={0.985}>
       {content}
     </PressableScale>
   );
@@ -103,4 +116,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, minHeight: 56 },
   body: { flex: 1, minWidth: 0, gap: space.xxs },
   trailing: { alignItems: 'flex-end', maxWidth: '45%', gap: space.xxs },
+  chevronHover: { transform: [{ translateX: 2 }] },
 });

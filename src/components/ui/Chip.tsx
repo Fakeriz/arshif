@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -19,13 +20,17 @@ export type ChipProps = {
 
 export function Chip({ label, selected, onPress, icon, count, disabled }: ChipProps) {
   const { colors, scheme } = useTheme();
+  const [hovered, setHovered] = useState(false);
   const fg = selected ? colors.onAccent : colors.textMuted;
   const selectedCountBg = scheme === 'dark' ? 'rgba(0, 0, 0, 0.14)' : 'rgba(255, 255, 255, 0.18)';
+  const hoverUnselected = hovered && !selected && !disabled;
 
   return (
     <PressableScale
       onPress={onPress}
       disabled={disabled}
+      onHoverChange={setHovered}
+      hitSlop={{ top: 1, bottom: 1 }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: !!selected, disabled: !!disabled }}
       aria-checked={!!selected}
@@ -35,8 +40,8 @@ export function Chip({ label, selected, onPress, icon, count, disabled }: ChipPr
       style={[
         styles.chip,
         {
-          backgroundColor: selected ? colors.accent : colors.surface,
-          borderColor: selected ? colors.accent : colors.border,
+          backgroundColor: selected ? colors.accent : hoverUnselected ? colors.surfaceRaised : colors.surface,
+          borderColor: selected ? colors.accent : hoverUnselected ? colors.borderStrong : colors.border,
         },
       ]}
     >
@@ -59,7 +64,7 @@ export function Chip({ label, selected, onPress, icon, count, disabled }: ChipPr
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 36,
+    minHeight: 42,
     paddingHorizontal: space.md,
     borderRadius: radius.chip,
     borderWidth: layout.hairline,

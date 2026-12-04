@@ -78,7 +78,7 @@ export function ScoreTab({ score, delta, pillars, narration }: { score: number |
 const styles = StyleSheet.create({
   top: { alignItems: 'flex-start' },
   wrap: { gap: space.lg },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   pillars: { gap: space.xl, marginTop: space.xl },
   pillar: { gap: space.sm },
   pillarHead: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },

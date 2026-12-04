@@ -133,7 +133,7 @@ const capture: Messages['capture'] = {
     failedTitle: 'File could not be read',
     failedMessage: 'No import quota was used. Make sure it is a PDF from your bank (not a photo) and 30 pages or fewer.',
     encryptedTitle: 'PDF is password protected',
-    encryptedMessage: 'Password protected PDFs are not supported yet. Unlock it in your bank app or a PDF reader first, then choose it again. No quota was used.',
+    encryptedMessage: 'Password protected PDFs are not supported yet. Remove the password in your bank app or a PDF reader first, then choose it again. No quota was used.',
     repick: 'Choose another file',
     intoAccount: 'Import into account',
     removeFile: 'Remove file',

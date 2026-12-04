@@ -139,7 +139,7 @@ export default function VoiceScreen() {
           <AppText variant="display" numeric aria-live="polite">
             {clock(recording ? seconds : 0)}
           </AppText>
-          <AppText variant="caption" tone="muted">{t('capture.voice.max', { time: clock(MAX_SECONDS) })}</AppText>
+          <AppText variant="caption" tone="muted" numeric>{t('capture.voice.max', { time: clock(MAX_SECONDS) })}</AppText>
           <PressableScale
             accessibilityLabel={recording ? t('capture.voice.stop') : t('capture.voice.start')}
             onPress={recording ? stop : start}

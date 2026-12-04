@@ -44,6 +44,7 @@ export function Button({
   accessibilityHint,
 }: ButtonProps) {
   const { colors, scheme } = useTheme();
+  const [hovered, setHovered] = useState(false);
   const looks: Record<ButtonVariant, { bg: string; border: string; fg: string; tone: TextTone }> = {
     primary: { bg: colors.accent, border: colors.accent, fg: colors.onAccent, tone: 'onAccent' },
     secondary: { bg: scheme === 'dark' ? colors.surfaceAlt : colors.surface, border: colors.borderStrong, fg: colors.text, tone: 'primary' },
@@ -55,6 +56,8 @@ export function Button({
   // Lebar penuh (Simpan transaksi) = 48; selebar teks = 42.
   const height = fullWidth ? layout.buttonHeight.lg : layout.buttonHeight[size];
   const iconSize = size === 'sm' ? layout.iconSize.sm : layout.iconSize.md;
+  const canHover = hovered && !disabled && !loading && !done;
+  const padHit = height < 44 ? Math.ceil((44 - height) / 2) : 0;
 
   return (
     <PressableScale
@@ -62,6 +65,9 @@ export function Button({
       onPress={done ? undefined : onPress}
       disabled={disabled || loading}
       hapticOnPress={variant === 'primary'}
+      hoverLift={variant === 'ghost' || done ? 0 : 1}
+      onHoverChange={setHovered}
+      hitSlop={padHit > 0 ? { top: padHit, bottom: padHit } : undefined}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!(disabled || loading || done), busy: !!loading }}
@@ -76,6 +82,9 @@ export function Button({
           borderRadius: radius.button,
           paddingHorizontal: size === 'sm' ? space.md : size === 'lg' ? 22 : space.lg,
         },
+        canHover && variant === 'primary' && { opacity: 0.92 },
+        canHover && (variant === 'secondary' || variant === 'danger') && { backgroundColor: colors.surfaceRaised, borderColor: colors.textMuted },
+        canHover && variant === 'ghost' && { backgroundColor: colors.fill },
         variant === 'primary' && elevation[scheme].primary,
         fullWidth && styles.full,
       ]}

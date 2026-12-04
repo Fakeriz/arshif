@@ -60,7 +60,7 @@ export function PeriodStats({
         />
       </View>
       {(incomeChange !== null || expenseChange !== null) && (
-        <AppText variant='caption' tone='muted'>
+        <AppText variant='caption' tone='muted' numeric>
           {t('home.stats.caption', { days: s.days })}
         </AppText>
       )}

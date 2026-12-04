@@ -68,7 +68,7 @@ export default function SimulatorScreen() {
               {t('plan.sim.noRate', { codes: missing.join(', ') })}
             </AppText>
           )}
-          <AppText variant="caption" tone="secondary">
+          <AppText variant="caption" tone="secondary" numeric>
             {result.baseline.feasible
               ? t('plan.sim.baseline', { date: dateOf(result.baseline.months), amount: formatMoney(result.baseline.totalInterest, main) })
               : t('plan.sim.baselineNever')}
@@ -113,12 +113,12 @@ function MethodCard({ method, r, cheapest, currency, names, dateOf }: {
             <Stat label={t('plan.sim.totalInterest')} value={formatMoney(r.totalInterest, currency)} />
           </View>
           {r.interestSaved > 0 && (
-            <AppText variant="body" tone="positive">
+            <AppText variant="body" tone="positive" numeric>
               {`${t('plan.sim.saved')}: ${formatMoney(r.interestSaved, currency)}`}
             </AppText>
           )}
           {r.interestSaved > 0 && (
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="caption" tone="secondary" numeric>
               {t('plan.sim.savedVsMin', { months: r.monthsSaved })}
             </AppText>
           )}
@@ -126,7 +126,7 @@ function MethodCard({ method, r, cheapest, currency, names, dateOf }: {
             {t('plan.sim.order')}
           </AppText>
           {r.order.map((o, i) => (
-            <AppText key={o.id} variant="body">
+            <AppText key={o.id} variant="body" numeric>
               {`${i + 1}. ${t('plan.sim.orderItem', { name: names.get(o.id) ?? '', month: o.month })}`}
             </AppText>
           ))}
@@ -146,7 +146,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
         {value}
       </AppText>
       {sub ? (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="muted" numeric>
           {sub}
         </AppText>
       ) : null}
@@ -156,8 +156,8 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xxs },
-  flex: { flex: 1 },
-  stats: { flexDirection: 'row', gap: space.lg, marginVertical: space.md },
-  stat: { flex: 1, gap: space.xxs },
+  flex: { flex: 1, minWidth: 0 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, marginVertical: space.md },
+  stat: { flex: 1, minWidth: 0, gap: space.xxs },
   gap: { marginTop: space.md },
 });

@@ -79,7 +79,7 @@ export default function LoanCalculator() {
                 {money(r.monthly)}
               </AppText>
               {r.last !== r.monthly && (
-                <AppText variant="caption" tone="muted">
+                <AppText variant="caption" tone="muted" numeric>
                   {t('tools.loan.lastPayment', { amount: money(r.last) })}
                 </AppText>
               )}

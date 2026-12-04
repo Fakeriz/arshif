@@ -231,6 +231,7 @@ function Routes() {
           <Stack.Screen name="alat/ekspor" />
           <Stack.Screen name="akun/[id]" />
           <Stack.Screen name="aset/[id]" />
+          <Stack.Screen name="aset/form" />
           <Stack.Screen name="akun/grup" />
           <Stack.Screen name="kurs-saya" />
         </Stack.Protected>

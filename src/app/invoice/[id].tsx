@@ -86,7 +86,7 @@ function Detail({ inv, title }: { inv: Invoice; title: string }) {
     <InvoiceScreen title={title} right={<HeaderActions actions={actions} />}>
       <Card padding="lg">
         <View style={styles.head}>
-          <AppText variant="h3" numberOfLines={1} style={styles.flex}>
+          <AppText variant="h3" numeric numberOfLines={1} style={styles.flex}>
             {inv.number}
           </AppText>
           <StatusBadge inv={inv} today={todayYmd()} />

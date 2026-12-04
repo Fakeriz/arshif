@@ -328,7 +328,7 @@ export function HomeSheet({
                   onPress={toggle}
                   focusRadius={radius.full}
                   scaleTo={0.96}
-                  hitSlop={{ top: 8, bottom: 12, left: 40, right: 40 }}
+                  hitSlop={{ top: 12, bottom: 12, left: 40, right: 40 }}
                   style={styles.grabHit}
                 >
                   <View style={[styles.grabber, { backgroundColor: cc.borderStrong }]} />
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 },
   avatar: { zIndex: 0, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24 },
-  hello: { flex: 1, gap: 2 },
+  hello: { flex: 1, minWidth: 0, gap: 2 },
   greet: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.5 },
   square: { zIndex: 0, width: 46, height: 46, borderRadius: 16, borderWidth: layout.hairline, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 9, right: 9, width: 9, height: 9, borderRadius: 5, borderWidth: 1.5 },
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   more: { gap: space.xl, paddingTop: space.md + space.xs },
   moreMeasured: { position: 'absolute', top: 0, left: 0, right: 0 },
   flow: { flexDirection: 'row', alignItems: 'center' },
-  flowItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: space.lg },
+  flowItem: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: space.lg },
   flowInset: { paddingLeft: space.lg, paddingRight: 0 },
   flowValue: { flexShrink: 1, fontFamily: fonts.semibold },
   divider: { width: 1.5, height: 18, borderRadius: 1 },

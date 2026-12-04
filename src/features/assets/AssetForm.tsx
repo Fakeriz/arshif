@@ -1,22 +1,24 @@
+import { Info } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AmountField, AppText, AssetIcon, DateField, Input, useToast } from '@/components/ui';
+import { AmountField, AppText, AssetIcon, Button, Card, DateField, Icon, Input, useToast } from '@/components/ui';
 import type { Asset, AssetType } from '@/data/assets';
 import type { AssetInput } from '@/data/remote/assets';
-import { ChoiceRow, FormSheet, useSaveError } from '@/features/planning/kit';
 import { CurrencyField } from '@/features/planning/forms';
+import { ChoiceRow, useSaveError } from '@/features/planning/kit';
+import { useDesktop } from '@/hooks/useDesktop';
 import { useI18n } from '@/i18n';
 import { ASSET_TYPES, GOLD_SYMBOL, isLiveType, parseQuantity, SYMBOL_RE, unitOf } from '@/lib/assets';
+import { isYmd } from '@/lib/dates';
 import { knownName, type SymbolMarket, type SymbolOption } from '@/lib/symbols';
 import { useStore } from '@/state/AppStore';
 import { useAssets } from '@/state/assets';
-import { isYmd } from '@/lib/dates';
-import { space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { layout, radius, space } from '@/theme/tokens';
 
 import { SymbolPicker, type PickerType } from './SymbolPicker';
 
-/** Mata uang harga beli bawaan: saham Indo dalam Rupiah, saham US dan kripto dalam dolar. */
 function defaultCurrency(type: AssetType, main: string): string {
   if (type === 'stock_id') return 'IDR';
   if (type === 'stock_us' || type === 'crypto') return 'USD';
@@ -25,15 +27,16 @@ function defaultCurrency(type: AssetType, main: string): string {
 
 const MARKET_OF: Partial<Record<AssetType, SymbolMarket>> = { stock_id: 'IDX', stock_us: 'US', crypto: 'CRYPTO' };
 
-/** Kode tersimpan (mode ubah) dianggap sudah dipilih; nama dari daftar lokal bila ada, selain itu nama aset. */
 function initialPick(asset: Asset | undefined): SymbolOption | null {
   const market = asset && MARKET_OF[asset.type];
   if (!asset?.symbol || !market) return null;
   return { code: asset.symbol, name: knownName(market, asset.symbol) ?? asset.name, market };
 }
 
-export function AssetForm({ visible, onClose, asset }: { visible: boolean; onClose: () => void; asset?: Asset }) {
+export function AssetForm({ asset, onDone }: { asset?: Asset; onDone: () => void }) {
   const { t, lang } = useI18n();
+  const { colors } = useTheme();
+  const desktop = useDesktop();
   const { show } = useToast();
   const { state } = useStore();
   const { addAsset, editAsset } = useAssets();
@@ -42,8 +45,12 @@ export function AssetForm({ visible, onClose, asset }: { visible: boolean; onClo
   // Kode hanya bisa diisi lewat pemilih (daftar/pencarian), bukan diketik bebas.
   const [picked, setPicked] = useState<SymbolOption | null>(() => initialPick(asset));
   const [name, setName] = useState(asset?.name ?? '');
-  // Teks awal tanpa pemisah ribuan supaya bisa langsung diubah dan di-parse ulang.
-  const [qtyText, setQtyText] = useState(asset?.quantity !== undefined ? asset.quantity.toFixed(10).replace(/\.?0+$/, '').replace('.', lang === 'id' || lang === 'tr' ? ',' : '.') : '');
+  // Tanpa pemisah ribuan agar bisa langsung diubah dan di-parse ulang.
+  const [qtyText, setQtyText] = useState(
+    asset?.quantity !== undefined
+      ? asset.quantity.toFixed(10).replace(/\.?0+$/, '').replace('.', lang === 'id' || lang === 'tr' ? ',' : '.')
+      : '',
+  );
   const [currency, setCurrency] = useState(asset?.currency ?? defaultCurrency('stock_id', state.mainCurrency));
   const [buyPrice, setBuyPrice] = useState<number | null>(asset?.buyPrice ?? null);
   const [buyDate, setBuyDate] = useState(asset?.buyDate ?? '');
@@ -85,87 +92,168 @@ export function AssetForm({ visible, onClose, asset }: { visible: boolean; onClo
       if (asset) await editAsset(asset.id, input);
       else await addAsset(type, input);
       show({ tone: 'success', title: t('plan.common.saved') });
-      onClose();
+      onDone();
     } catch (e) {
-      saveError(e, t('assets.limitReason'), onClose);
+      saveError(e, t('assets.limitReason'));
     } finally {
       setSaving(false);
     }
   };
 
+  const quantityField = (
+    <Input
+      label={live ? t('assets.form.quantity', { unit }) : t('assets.form.quantityOptional', { unit })}
+      value={qtyText}
+      onChangeText={setQtyText}
+      keyboardType="decimal-pad"
+      maxLength={24}
+      hint={type === 'stock_id' ? t('assets.form.lotHint') : type === 'gold' ? t('assets.form.goldHint') : undefined}
+      error={tried && qtyBad ? t('assets.form.quantityError') : undefined}
+    />
+  );
+
+  const currencyField = <CurrencyField value={currency} onChange={setCurrency} />;
+
+  const buyPriceField = (
+    <AmountField label={t('assets.form.buyPrice', { unit })} value={buyPrice} onChange={setBuyPrice} currency={currency} />
+  );
+
+  const buyDateField = (
+    <DateField label={t('assets.form.buyDate')} value={buyDate} onChange={setBuyDate} error={tried && dateBad} optional />
+  );
+
   return (
-    <FormSheet
-      visible={visible}
-      onClose={onClose}
-      title={asset ? t('assets.form.editTitle') : t('assets.form.createTitle')}
-      subtitle={live ? t('assets.form.liveNote') : undefined}
-      submitLabel={t('plan.common.save')}
-      saving={saving}
-      onSubmit={() => void submit()}
-    >
-      {asset ? (
-        <View style={styles.editHeader}>
-          <AssetIcon
-            asset={{
-              type,
-              symbol: type === 'gold' ? GOLD_SYMBOL : picked?.code ?? asset.symbol,
-              name: name || asset.name,
-              notes,
-            }}
-            size={32}
+    <View style={styles.root}>
+      <Card padding="lg">
+        <View style={styles.section}>
+          {asset ? (
+            <View style={[styles.editType, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+              <AssetIcon
+                asset={{
+                  type,
+                  symbol: type === 'gold' ? GOLD_SYMBOL : picked?.code ?? asset.symbol,
+                  name: name || asset.name,
+                  notes,
+                }}
+                size={40}
+              />
+              <View style={styles.flex}>
+                <AppText variant="caption" tone="secondary">
+                  {t('assets.form.type')}
+                </AppText>
+                <AppText variant="bodyStrong">{t(`assets.type.${type}`)}</AppText>
+              </View>
+            </View>
+          ) : (
+            <ChoiceRow
+              label={t('assets.form.type')}
+              options={ASSET_TYPES.map((k) => ({ key: k, label: t(`assets.type.${k}`) }))}
+              value={type}
+              onChange={pickType}
+            />
+          )}
+          {live && (
+            <View style={[styles.noteBox, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+              <Icon icon={Info} color={colors.textSecondary} size={layout.iconSize.sm} />
+              <AppText variant="caption" tone="secondary" style={styles.flex}>
+                {t('assets.form.liveNote')}
+              </AppText>
+            </View>
+          )}
+          {live && type !== 'gold' && (
+            <SymbolPicker
+              key={type}
+              type={type as PickerType}
+              value={picked}
+              onPick={(o) => {
+                setPicked(o);
+                // Isi otomatis nama dari daftar emiten/koin; kode darurat tanpa nama dilewati.
+                if (!name.trim() && o.name !== o.code) setName(o.name);
+              }}
+              onClear={() => setPicked(null)}
+              showError={tried && symbolBad}
+            />
+          )}
+          <Input
+            label={t('assets.form.name')}
+            value={name}
+            onChangeText={setName}
+            maxLength={80}
+            placeholder={t(`assets.form.namePlaceholder.${type}`)}
+            error={tried && !name.trim() ? t('assets.form.nameError') : undefined}
           />
-          <AppText variant="bodyStrong">{t(`assets.type.${type}`)}</AppText>
         </View>
-      ) : (
-        <ChoiceRow label={t('assets.form.type')} options={ASSET_TYPES.map((k) => ({ key: k, label: t(`assets.type.${k}`) }))} value={type} onChange={pickType} />
-      )}
-      {live && type !== 'gold' && (
-        <SymbolPicker
-          key={type}
-          type={type as PickerType}
-          value={picked}
-          onPick={(o) => {
-            setPicked(o);
-            // Nama kosong diisi nama emiten/koin; kode darurat (server mati) tidak membawa nama.
-            if (!name.trim() && o.name !== o.code) setName(o.name);
-          }}
-          onClear={() => setPicked(null)}
-          showError={tried && symbolBad}
-        />
-      )}
-      <Input
-        label={t('assets.form.name')}
-        value={name}
-        onChangeText={setName}
-        maxLength={80}
-        placeholder={t(`assets.form.namePlaceholder.${type}`)}
-        error={tried && !name.trim() ? t('assets.form.nameError') : undefined}
+      </Card>
+
+      <Card padding="lg">
+        <View style={styles.section}>
+          {desktop ? (
+            <View style={styles.pair}>
+              <View style={styles.flex}>{quantityField}</View>
+              <View style={styles.currencyCol}>{currencyField}</View>
+            </View>
+          ) : (
+            <>
+              {quantityField}
+              {currencyField}
+            </>
+          )}
+          {live &&
+            (desktop ? (
+              <View style={styles.pair}>
+                <View style={styles.flex}>{buyPriceField}</View>
+                <View style={styles.flex}>{buyDateField}</View>
+              </View>
+            ) : (
+              <>
+                {buyPriceField}
+                {buyDateField}
+              </>
+            ))}
+          <AmountField
+            label={live ? t('assets.form.override') : t('assets.form.value')}
+            value={value}
+            onChange={setValue}
+            currency={currency}
+            hint={live ? t('assets.form.overrideHint') : undefined}
+            error={tried && valueBad ? t('assets.form.valueError') : undefined}
+          />
+          <Input label={t('assets.form.notes')} value={notes} onChangeText={setNotes} maxLength={200} multiline />
+        </View>
+      </Card>
+
+      <Button
+        label={saving ? t('plan.common.saving') : t('plan.common.save')}
+        fullWidth
+        loading={saving}
+        disabled={saving}
+        onPress={() => void submit()}
       />
-      <Input
-        label={live ? t('assets.form.quantity', { unit }) : t('assets.form.quantityOptional', { unit })}
-        value={qtyText}
-        onChangeText={setQtyText}
-        keyboardType="decimal-pad"
-        maxLength={24}
-        hint={type === 'stock_id' ? t('assets.form.lotHint') : type === 'gold' ? t('assets.form.goldHint') : undefined}
-        error={tried && qtyBad ? t('assets.form.quantityError') : undefined}
-      />
-      <CurrencyField value={currency} onChange={setCurrency} />
-      {live && <AmountField label={t('assets.form.buyPrice', { unit })} value={buyPrice} onChange={setBuyPrice} currency={currency} />}
-      {live && <DateField label={t('assets.form.buyDate')} value={buyDate} onChange={setBuyDate} error={tried && dateBad} optional />}
-      <AmountField
-        label={live ? t('assets.form.override') : t('assets.form.value')}
-        value={value}
-        onChange={setValue}
-        currency={currency}
-        hint={live ? t('assets.form.overrideHint') : undefined}
-        error={tried && valueBad ? t('assets.form.valueError') : undefined}
-      />
-      <Input label={t('assets.form.notes')} value={notes} onChangeText={setNotes} maxLength={200} />
-    </FormSheet>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  editHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  root: { gap: space.lg },
+  section: { gap: space.lg },
+  editType: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.inset,
+    borderWidth: layout.hairline,
+  },
+  noteBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.sm,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: radius.inset,
+    borderWidth: layout.hairline,
+  },
+  pair: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  currencyCol: { minWidth: 108 },
+  flex: { flex: 1, minWidth: 0 },
 });

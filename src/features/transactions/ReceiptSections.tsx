@@ -73,7 +73,7 @@ function ItemRow({ item, promo, currency, editing, onPressPrice, onChangeTotal }
     <View style={styles.item}>
       <View style={styles.itemTop}>
         <View style={styles.nameWrap}>
-          <AppText variant="body" numberOfLines={1} style={styles.name}>
+          <AppText variant="body" numeric={item.qty !== 1} numberOfLines={1} style={styles.name}>
             {item.qty !== 1 ? `${item.qty} × ${item.name}` : item.name}
           </AppText>
           {item.taxRate !== undefined && <Badge label={pctLabel(item.taxRate)} />}
@@ -177,7 +177,7 @@ export function ReceiptCard({ title, items, currency, receipt, total, warning, o
               >
                 {receipt.taxLines.map((l, i) => (
                   <View key={`${l.rate}-${i}`} style={styles.line}>
-                    <AppText variant="caption" tone="secondary" style={styles.flex}>
+                    <AppText variant="caption" tone="secondary" numeric style={styles.flex}>
                       {l.gross !== undefined ? t('tx.receipt.taxLine', { rate: pctLabel(l.rate), gross: money(l.gross) }) : pctLabel(l.rate)}
                     </AppText>
                     <AppText variant="caption" numeric>
@@ -192,7 +192,7 @@ export function ReceiptCard({ title, items, currency, receipt, total, warning, o
           {receipt?.service !== undefined && receipt.service > 0 && <Line label={t('tx.receipt.service')} value={money(receipt.service)} />}
           <View style={styles.status} accessibilityRole={check.ok ? undefined : 'alert'}>
             <Icon icon={check.ok ? CircleCheck : TriangleAlert} color={check.ok ? colors.positive : colors.warning} size={14} />
-            <AppText variant="caption" tone={check.ok ? 'secondary' : 'warning'} style={styles.flex}>
+            <AppText variant="caption" tone={check.ok ? 'secondary' : 'warning'} numeric={!check.ok} style={styles.flex}>
               {check.ok ? t('tx.receipt.matchOk') : t('tx.receipt.matchOff', { diff: money(Math.abs(check.diff)) })}
             </AppText>
           </View>
@@ -243,12 +243,12 @@ const styles = StyleSheet.create({
   itemTop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   nameWrap: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { flexShrink: 1 },
-  price: { minHeight: 32, justifyContent: 'center' },
+  price: { minHeight: 44, justifyContent: 'center' },
   itemSub: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   struck: { textDecorationLine: 'line-through' },
   totals: { marginTop: space.md, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, gap: space.xs },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 28 },
-  expHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 },
+  expHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   expBody: { gap: space.xxs, paddingBottom: space.xs },
   status: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xs },

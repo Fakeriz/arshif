@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   dot: { width: 22, height: 6, borderRadius: radius.full },
   list: { gap: space.sm },
   listHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   empty: { paddingVertical: space.lg, textAlign: 'center' },
   hint: { textAlign: 'center', marginTop: space.lg, marginBottom: space.md },
 });

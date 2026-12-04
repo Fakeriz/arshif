@@ -45,7 +45,7 @@ export function BudgetPlanCard({ style }: { style?: StyleProp<ViewStyle> } = {})
       <View style={styles.head}>
         <View style={styles.flex}>
           <AppText variant="h3">{t('budget.plan.title')}</AppText>
-          <AppText variant="caption" tone="secondary">
+          <AppText variant="caption" tone="secondary" numeric>
             {b.record ? t('budget.plan.saved', { count: limited }) : t('budget.plan.fromIncome')}
           </AppText>
         </View>
@@ -110,7 +110,7 @@ function BudgetSheet({ visible, onClose, currency, initial, suggested, suggestio
     <FormSheet visible={visible} onClose={onClose} title={t('budget.plan.sheetTitle')} subtitle={t('budget.plan.sheetSub')} submitLabel={t('budget.plan.save')} saving={false} onSubmit={submit}>
       {suggestion && (
         <View style={styles.suggest}>
-          <AppText variant="caption" tone="secondary">
+          <AppText variant="caption" tone="secondary" numeric>
             {suggested ? t('budget.plan.suggestionApplied') : t('budget.plan.suggestion', { amount: formatMoney(suggestion.total, currency) })}
           </AppText>
           {!suggested && <Button label={t('budget.plan.useSuggestion')} variant="secondary" size="sm" onPress={() => apply(suggestion)} />}
@@ -150,7 +150,7 @@ function BudgetSheet({ visible, onClose, currency, initial, suggested, suggestio
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   note: { marginTop: space.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   suggest: { gap: space.sm },
