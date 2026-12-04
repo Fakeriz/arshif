@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { PanResponder, Platform, StyleSheet, View } from 'react-native';
+import { PanResponder, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   FadeIn,
@@ -416,7 +416,7 @@ function RecentList({ account, transactions, mainCurrency, lang, pos, active, co
 
 const styles = StyleSheet.create({
   // Web: geser dengan mouse tidak memblok teks kartu (sama dengan prototipe).
-  stage: { userSelect: 'none' },
+  stage: { userSelect: 'none' } as unknown as ViewStyle,
   card: { position: 'absolute', top: 0, left: 0 },
   shade: { borderRadius: radius.lg, backgroundColor: '#000000' },
   detail: { gap: space.md, marginTop: space.md },
