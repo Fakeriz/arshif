@@ -23,6 +23,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "app.arshif",
+      "versionCode": 1,
       "allowBackup": false,
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -71,6 +72,7 @@
       "expo-audio",
       "expo-sharing",
       "./plugins/withNoDataExtraction",
+      "./plugins/withAndroidReleaseSigning",
       "expo-secure-store"
     ],
     "experiments": {

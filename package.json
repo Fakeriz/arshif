@@ -77,7 +77,8 @@
     "test:live": "node scripts/live-smoke.mjs",
     "test:smartlog": "node --disable-warning=ExperimentalWarning scripts/smartlog-flow.mjs",
     "build:rust": "node scripts/build-rust.mjs",
-    "test:rust": "cargo test --manifest-path rust/arshif-core/Cargo.toml"
+    "test:rust": "cargo test --manifest-path rust/arshif-core/Cargo.toml",
+    "release:android:preflight": "node scripts/android-release-preflight.mjs"
   },
   "private": true,
   "jest": {
