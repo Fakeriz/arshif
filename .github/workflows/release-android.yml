@@ -239,7 +239,7 @@ jobs:
             exit 1
           fi
 
-          RAW_SHA256="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}' <<<"$VERIFY_OUT" | tr -d '[:space:]')"
+          RAW_SHA256="$(node -e 'const m = (process.argv[1] || "").match(/(?:^|\s)certificate SHA-256 digest:\s*([0-9a-fA-F]{64})/m); if (m) console.log(m[1]);' "$VERIFY_OUT")"
           if ! grep -qE '^[0-9a-fA-F]{64}$' <<<"$RAW_SHA256"; then
             echo "ERROR: Failed to extract certificate SHA-256 digest from apksigner output" >&2
             exit 1
@@ -274,7 +274,7 @@ jobs:
           if [ "$BUILD_AAB" = "true" ]; then
             AAB_OUT="release-out/Arshif-${RELEASE_TAG}-android.aab"
             cp android/app/build/outputs/bundle/release/app-release.aab "$AAB_OUT"
-            JARSIGNER_OUT="$(jarsigner -verify "$AAB_OUT")"
+            JARSIGNER_OUT="$(jarsigner -verify "$AAB_OUT" 2>&1)"
             printf '%s\n' "$JARSIGNER_OUT"
             if ! grep -qi "jar verified" <<<"$JARSIGNER_OUT"; then
               echo "ERROR: AAB verification failed (not jar verified)" >&2
