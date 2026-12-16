@@ -3,7 +3,7 @@
  * lalu validasi dengan zod. Murni: tanpa API Deno, diuji jest (src/__tests__/edge-shared.test.ts).
  * Keluaran AI tidak dipercaya: field yang tidak valid dibuang atau diganti nilai aman, bukan diteruskan.
  */
-import { CATEGORY_KEYS, ImportResult, ScanResult, VoiceResult, type CoachResult, type PriceAskRequest } from './contracts.ts';
+import { CATEGORY_KEYS, ImportResult, ScanResult, ShortcutScreenshotResult, VoiceResult, type CoachResult, type PriceAskRequest } from './contracts.ts';
 import { cleanText, decimalToMinor, nonNegativeMinor, normalizeCurrency, positiveMinor } from './money.ts';
 
 type Raw = Record<string, unknown>;
@@ -256,4 +256,97 @@ export function reconcileLiveAsset(
     changePct = Number.isFinite(rawPct) ? Math.max(-100, Math.min(100000, rawPct)) : asset.changePct;
   }
   return { ...asset, livePrice: serverLive, changePct };
+}
+
+const BANK_HINT_ALIASES: Record<string, string> = {
+  mybca: 'bca',
+  mbca: 'bca',
+  bcamobile: 'bca',
+  bankbca: 'bca',
+  livin: 'mandiri',
+  livinbymandiri: 'mandiri',
+  bankmandiri: 'mandiri',
+  brimo: 'bri',
+  bankbri: 'bri',
+  wondr: 'bni',
+  wondrbybni: 'bni',
+  bnimobile: 'bni',
+  bankbni: 'bni',
+  byond: 'bsi',
+  byondbybsi: 'bsi',
+  bsimobile: 'bsi',
+  banksyariahindonesia: 'bsi',
+  octo: 'cimbniaga',
+  octomobile: 'cimbniaga',
+  octobycimbniaga: 'cimbniaga',
+  permatame: 'permata',
+  permatamobilex: 'permata',
+  bankpermata: 'permata',
+  bankjago: 'jago',
+  blubybcadigital: 'blu',
+  bcadigital: 'blu',
+  bankseabank: 'seabank',
+  gojek: 'gopay',
+  shopee: 'shopeepay',
+  touchngo: 'tng',
+  tngdigital: 'tng',
+  tngewallet: 'tng',
+  maybank2u: 'maybank',
+  mae: 'maybank',
+  cimbclicks: 'cimb',
+  pbe: 'publicbank',
+  garantibbva: 'garanti',
+  isbankasi: 'isbank',
+  iscep: 'isbank',
+  ziraatbankasi: 'ziraat',
+  ziraatmobil: 'ziraat',
+  tunai: 'cash',
+};
+
+/** Normalizes bank/wallet hint into a safe lowercase alphanumeric key (^[a-z0-9]{1,24}$), or null. */
+export function normalizeBankHint(raw: unknown): string | null {
+  const cleaned = str(raw).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!cleaned) return null;
+  const mapped = BANK_HINT_ALIASES[cleaned] ?? cleaned;
+  return /^[a-z0-9]{1,24}$/.test(mapped) ? mapped : mapped.slice(0, 24) || null;
+}
+
+/**
+ * Normalizes Gemini Vision output for Back Tap screenshot captures.
+ * Returns null when isTransaction is false or amount is missing / <= 0 (caller refunds quota + 422).
+ */
+export function normalizeShortcutScreenshot(
+  raw: unknown,
+  ctx: { accountIds: string[]; defaultCurrency: string; today?: string; categories?: readonly string[] },
+): ShortcutScreenshotResult | null {
+  const r = (raw ?? {}) as Raw;
+  if (r.isTransaction !== true) return null;
+
+  const currency = normalizeCurrency(str(r.currency), ctx.defaultCurrency);
+  const amount = positiveMinor(str(r.amount), currency);
+  if (amount === null) return null;
+
+  const accountId = ctx.accountIds.includes(str(r.accountId)) ? str(r.accountId) : null;
+  const conf = (r.confidence ?? {}) as Raw;
+
+  const parsed = ShortcutScreenshotResult.safeParse({
+    isTransaction: true,
+    type: str(r.type) === 'income' ? 'income' : 'expense',
+    merchant: cleanText(str(r.merchant)).slice(0, 120),
+    amount,
+    currency,
+    bankHint: normalizeBankHint(r.bankHint),
+    accountId,
+    categoryKey: category(r.categoryKey, ctx.categories),
+    date: ymd(r.date),
+    time: hhmm(r.time),
+    paymentMethod: textOrNull(r.paymentMethod, 60),
+    summary: textOrNull(r.summary, 200),
+    confidence: {
+      merchant: num01(conf.merchant),
+      amount: num01(conf.amount),
+      type: num01(conf.type),
+    },
+  });
+  return parsed.success ? parsed.data : null;
 }

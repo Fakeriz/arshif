@@ -153,7 +153,7 @@ export default function TransaksiScreen() {
           </GridCell>
           <GridCell span={5} order={1}>
             <View style={styles.sticky}>
-              <DetailPanel key={selectedId} id={selectedId} onDeleted={() => setPicked(null)} />
+              <DetailPanel key={selectedId} id={selectedId} onDeleted={() => setPicked(null)} onOpenTx={setPicked} />
             </View>
           </GridCell>
         </GridRow>
@@ -166,11 +166,11 @@ export default function TransaksiScreen() {
 }
 
 /** Detail di panel: muncul naik 8px tiap kali baris lain dipilih, menandai isi panel sudah berganti. */
-function DetailPanel({ id, onDeleted }: { id: string; onDeleted: () => void }) {
+function DetailPanel({ id, onDeleted, onOpenTx }: { id: string; onDeleted: () => void; onOpenTx: (id: string) => void }) {
   const enter = useEnter({ y: 8 });
   return (
     <Animated.View style={[styles.panel, enter]}>
-      <TransactionDetail id={id} embedded onDeleted={onDeleted} />
+      <TransactionDetail id={id} embedded onDeleted={onDeleted} onOpenTx={onOpenTx} />
     </Animated.View>
   );
 }

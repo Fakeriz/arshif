@@ -1,12 +1,13 @@
-import { useRouter } from 'expo-router';
-import { BellRing, Inbox, Plus, Trash2, TriangleAlert } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRouter, type Href } from 'expo-router';
+import { BellRing, Inbox, Plus, Smartphone, Trash2, TriangleAlert } from 'lucide-react-native';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/shell/Screen';
 import { ScreenHeader } from '@/components/shell/ScreenHeader';
-import { AppText, BottomSheet, Button, Card, Chip, Dialog, EmptyState, Group, Icon, ListCard, ListItem, MenuGroup, PressableScale, Skeleton, Toggle, useToast } from '@/components/ui';
+import { AppText, Badge, BottomSheet, Button, Card, Chip, Dialog, EmptyState, Group, Icon, ListCard, ListItem, MenuGroup, PressableScale, Skeleton, Toggle, useToast } from '@/components/ui';
 import { getBank } from '@/constants/banks';
+import { getShortcutStatus, type ShortcutTokenResponse } from '@/data/remote/shortcut';
 import { RuleSheet } from '@/features/smartlog/RuleSheet';
 import { categoryLabel, useT } from '@/i18n';
 import { SMARTLOG_APPS, type SmartLogApp } from '@/lib/smartlog/apps';
@@ -23,14 +24,38 @@ export default function AutomationScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { show } = useToast();
-  const { state } = useStore();
+  const { state, userId } = useStore();
   const slog = useSmartLog();
   const [permDialog, setPermDialog] = useState(false);
   const [linking, setLinking] = useState<SmartLogApp | null>(null);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [ruleKey, setRuleKey] = useState(0);
+  const [shortcut, setShortcut] = useState<ShortcutTokenResponse | null>(null);
   const rules = slog.rules ?? [];
   const accountName = new Map(state.accounts.map((a) => [a.id, a.name]));
+
+  const loadShortcut = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const res = await getShortcutStatus();
+      setShortcut(res);
+    } catch {
+      // Status Shortcut bersifat pelengkap di layar Automation; detail & retry ada di layar Back Tap.
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!userId) return;
+    getShortcutStatus()
+      .then((res) => {
+        if (active) setShortcut(res);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   const limit = QUOTAS[state.plan].automation;
   const used = state.usage.automation;
@@ -61,8 +86,38 @@ export default function AutomationScreen() {
       ? t('slog.automation.statusOn')
       : t('slog.automation.statusNoPermission');
 
+  const backTapMenu = (
+    <MenuGroup
+      entries={[
+        {
+          key: 'backtap',
+          icon: Smartphone,
+          title: t('slog.backtap.entry'),
+          subtitle:
+            shortcut?.active && shortcut.token
+              ? t('slog.backtap.entrySubActive', {
+                  mode: shortcut.token.autoApply ? t('slog.backtap.modeAuto') : t('slog.backtap.modeReview'),
+                  count: shortcut.token.useCount,
+                })
+              : t('slog.backtap.entrySub'),
+          trailing: shortcut?.active ? <Badge label={t('slog.backtap.badgeActive')} tone="positive" /> : undefined,
+          onPress: () => router.push('/otomasi/backtap' as Href),
+        },
+      ]}
+    />
+  );
+
   return (
-    <Screen onRefresh={slog.status === 'ready' ? () => void slog.reload() : undefined}>
+    <Screen
+      onRefresh={
+        slog.status === 'ready'
+          ? () => {
+              void slog.reload();
+              void loadShortcut();
+            }
+          : undefined
+      }
+    >
       <ScreenHeader title={t('slog.automation.title')} />
       {slog.status === 'error' ? (
         <EmptyState kind="error" title={t('slog.automation.loadErrorTitle')} message={t('slog.automation.loadErrorMessage')} actionLabel={t('common.retry')} onAction={() => void slog.reload()} />
@@ -74,6 +129,7 @@ export default function AutomationScreen() {
         </View>
       ) : (
         <>
+          {!slog.supported && backTapMenu}
           <Card>
             <View style={styles.headRow}>
               <View style={[styles.badgeIcon, { backgroundColor: running ? colors.accentSoft : colors.track }]}>
@@ -144,6 +200,8 @@ export default function AutomationScreen() {
               },
             ]}
           />
+
+          {slog.supported && backTapMenu}
 
           {/* Tanpa ikon: tiap baris = pengaturan tautan satu aplikasi bank. */}
           <Group label={t('slog.automation.linksTitle')}>

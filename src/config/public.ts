@@ -29,3 +29,9 @@ export const WEB_CHECKOUT_REGIONS = {
   ios: regions(process.env.EXPO_PUBLIC_WEB_CHECKOUT_IOS_REGIONS),
   android: regions(process.env.EXPO_PUBLIC_WEB_CHECKOUT_ANDROID_REGIONS),
 };
+
+/** Tautan iCloud Apple Shortcut resmi (opsional). Kosong = tombol pasang tidak ditampilkan. */
+export const IOS_SHORTCUT_URL = process.env.EXPO_PUBLIC_IOS_SHORTCUT_URL ?? '';
+
+/** Asal domain web/Universal Link untuk tautan cepat Back Tap dan Shortcut. */
+export const APP_ORIGIN = process.env.EXPO_PUBLIC_APP_ORIGIN || 'https://arshif.biz.id';

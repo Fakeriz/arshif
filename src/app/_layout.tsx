@@ -198,7 +198,14 @@ function Routes() {
           <Stack.Screen name="pengaturan/cadangan" />
           <Stack.Screen name="coach" />
           <Stack.Screen name="tambah" />
-          <Stack.Screen name="trx/[id]" />
+          <Stack.Screen
+            name="trx/[id]"
+            options={{
+              presentation: 'transparentModal',
+              animation: 'none',
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
           <Stack.Screen name="scan" />
           <Stack.Screen name="scan-review" />
           <Stack.Screen name="voice" />
@@ -217,6 +224,7 @@ function Routes() {
           <Stack.Screen name="otomasi/index" />
           <Stack.Screen name="otomasi/tinjau" />
           <Stack.Screen name="otomasi/catat" />
+          <Stack.Screen name="otomasi/backtap" />
           <Stack.Screen name="premium/index" />
           <Stack.Screen name="premium/order/[id]" />
           <Stack.Screen name="premium/sukses" />

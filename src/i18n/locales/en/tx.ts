@@ -29,9 +29,10 @@ const tx: Messages['tx'] = {
     reset: 'Reset',
     done: 'Done',
   },
-  rowSource: { scan: 'Receipt', voice: 'Voice', import: 'PDF', smartlog: 'Bank alert', invoice: 'Invoice' },
+  rowSource: { scan: 'Receipt', voice: 'Voice', import: 'PDF', smartlog: 'Bank alert', invoice: 'Invoice', shortcut: 'Back Tap' },
   detail: {
     title: 'Transaction details',
+    status: 'Status',
     notFoundTitle: 'Transaction not found',
     notFoundMessage: 'It may have been deleted.',
     toList: 'Go to transactions',
@@ -81,7 +82,7 @@ const tx: Messages['tx'] = {
     reread: 'Read receipt again',
     rereadFailed: 'Could not read the receipt again. Try later.',
   },
-  source: { manual: 'Entered manually', scan: 'Receipt scan', voice: 'Voice Log', import: 'PDF import', smartlog: 'Bank alert', invoice: 'Invoice' },
+  source: { manual: 'Entered manually', scan: 'Receipt scan', voice: 'Voice Log', import: 'PDF import', smartlog: 'Bank alert', invoice: 'Invoice', shortcut: 'Back Tap Shortcut' },
   form: {
     titleNew: 'Add transaction',
     titleEdit: 'Edit transaction',

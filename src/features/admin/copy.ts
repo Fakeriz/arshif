@@ -215,8 +215,8 @@ export const copy = {
   },
   ai: {
     range: (d: number) => `${d} hari`,
-    kind: { scan: 'Scan struk (OCR)', voice: 'Voice Log', import: 'Import PDF', coach: 'Tanya Coach' } as Record<string, string>,
-    kindShort: { all: 'Semua', scan: 'Scan', voice: 'Voice', import: 'Import', coach: 'Coach' } as Record<string, string>,
+    kind: { scan: 'Scan struk (OCR)', voice: 'Voice Log', import: 'Import PDF', coach: 'Tanya Coach', shortcut: 'Shortcut Back Tap' } as Record<string, string>,
+    kindShort: { all: 'Semua', scan: 'Scan', voice: 'Voice', import: 'Import', coach: 'Coach', shortcut: 'Back Tap' } as Record<string, string>,
     summaryLabel: (d: number) => `Tingkat keberhasilan AI (${d} hari)`,
     summaryRequests: (n: string) => `${n} total permintaan`,
     summaryFailed: (n: string) => `${n} gagal`,

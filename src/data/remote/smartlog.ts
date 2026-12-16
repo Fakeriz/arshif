@@ -6,7 +6,15 @@ import { supabase } from '@/lib/supabase';
 import { RemoteError } from './api';
 
 /** Alasan masuk To Review: keraguan parser + pemeriksaan server (migrasi smartlog). */
-export type ReviewReason = Doubt | 'not_expense' | 'not_idr' | 'no_link' | 'account_currency' | 'duplicate';
+export type ReviewReason =
+  | Doubt
+  | 'not_expense'
+  | 'not_idr'
+  | 'no_link'
+  | 'account_currency'
+  | 'duplicate'
+  | 'low_confidence'
+  | 'review_mode';
 
 export type SmartLogStatus = 'review' | 'applied' | 'confirmed' | 'dismissed' | 'undone';
 
@@ -178,7 +186,7 @@ export async function undo(id: string): Promise<void> {
 
 /** Transaksi yang dibuat server saat auto-apply, untuk ditambahkan ke store tanpa memuat ulang semua data. */
 export function appliedTx(
-  item: Pick<SmartLogItem, 'id' | 'type' | 'merchant' | 'accountId' | 'date' | 'time' | 'amount' | 'currency'>,
+  item: Pick<SmartLogItem, 'id' | 'type' | 'merchant' | 'accountId' | 'date' | 'time' | 'amount' | 'currency'> & Partial<Pick<SmartLogItem, 'pkg'>>,
   overrides?: { txType?: 'expense' | 'transfer'; categoryKey?: string; toAccountId?: string | null },
 ): Transaction {
   return {
@@ -192,6 +200,6 @@ export function appliedTx(
     time: item.time,
     amount: item.amount,
     currency: item.currency,
-    source: 'smartlog',
+    source: item.pkg?.startsWith('shortcut.') ? 'shortcut' : 'smartlog',
   };
 }

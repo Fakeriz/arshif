@@ -34,9 +34,11 @@ const tx = {
     import: 'PDF',
     smartlog: 'Notifikasi bank',
     invoice: 'Invoice',
+    shortcut: 'Back Tap',
   },
   detail: {
     title: 'Detail transaksi',
+    status: 'Status',
     notFoundTitle: 'Transaksi tidak ditemukan',
     notFoundMessage: 'Transaksi ini mungkin sudah dihapus.',
     toList: 'Ke daftar transaksi',
@@ -93,6 +95,7 @@ const tx = {
     import: 'Import PDF',
     smartlog: 'Notifikasi bank',
     invoice: 'Invoice',
+    shortcut: 'Shortcut Back Tap',
   },
   form: {
     titleNew: 'Catat transaksi',

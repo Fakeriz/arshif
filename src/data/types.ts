@@ -47,7 +47,7 @@ export type LimitGroup = { id: string; name: string; currency: string; sharedLim
 export type BudgetRecord = { id: string; periodStart: string; total: number; categoryLimits: Record<string, number> };
 
 export type TxType = 'income' | 'expense' | 'transfer';
-export type TxSource = 'manual' | 'scan' | 'voice' | 'import' | 'smartlog' | 'invoice';
+export type TxSource = 'manual' | 'scan' | 'voice' | 'import' | 'smartlog' | 'invoice' | 'shortcut';
 
 /** total = harga sebelum diskon (minor units); bayar = total - discount. taxRate dalam persen. */
 export type ReceiptItem = { name: string; qty: number; unitPrice: number; total: number; discount?: number; taxRate?: number };

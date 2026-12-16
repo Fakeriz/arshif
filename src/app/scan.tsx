@@ -1,5 +1,5 @@
 import { X } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,6 +43,9 @@ export default function ScanScreen() {
 function ScanInner() {
   const { t, lang } = useI18n();
   const router = useRouter();
+  const { source } = useLocalSearchParams<{ source?: string | string[] }>();
+  const rawSource = Array.isArray(source) ? source[0] : source;
+  const deepLinkSource: 'camera' | 'gallery' | null = rawSource === 'camera' || rawSource === 'gallery' ? rawSource : null;
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { state, userId, refreshUsage } = useStore();
@@ -105,9 +108,9 @@ function ScanInner() {
     router.replace('/scan-review');
   };
 
-  const run = (files: Promise<PickedReceipt[]>) =>
+  const run = (files: Promise<PickedReceipt[]>, fallbackBack = false) =>
     files.then(
-      (f) => (f.length ? process(f) : undefined), // batal di "Coba lagi": tetap di layar error
+      (f) => (f.length ? process(f) : fallbackBack ? goBack(router) : undefined), // batal di "Coba lagi": tetap di layar error
       (e) => setPhase({ kind: 'failed', failure: e instanceof CameraPermissionError ? 'permission' : failureOf(e) }),
     );
 
@@ -115,8 +118,14 @@ function ScanInner() {
   useEffect(() => {
     if (started.current || limits.scan) return;
     started.current = true;
-    // Dibuka tanpa struk (muat ulang halaman, tautan langsung): kembali ke layar sebelumnya, pilihan ada di sheet.
-    if (!pick) return goBack(router);
+    if (!pick) {
+      if (deepLinkSource) {
+        void run(acquireReceipts(deepLinkSource, limits.scanLeft ?? undefined), true);
+        return;
+      }
+      // Dibuka tanpa struk (muat ulang halaman, tautan langsung): kembali ke layar sebelumnya, pilihan ada di sheet.
+      return goBack(router);
+    }
     clearPendingPick();
     void run(pick.files);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,7 +149,7 @@ function ScanInner() {
     );
   } else if (phase.kind === 'failed') {
     // Ketukan ini yang membuka pemilih lagi (web butuh ketukan). Izin kamera ditolak: galeri.
-    const again: ScanSource = phase.failure === 'permission' ? 'gallery' : (pick?.source ?? 'camera');
+    const again: ScanSource = phase.failure === 'permission' ? 'gallery' : (pick?.source ?? deepLinkSource ?? 'camera');
     center = (
       <CaptureError
         flow="scan"

@@ -34,3 +34,17 @@ export function inspectImageMime(bytes: Uint8Array, ext: string): 'image/jpeg' |
   if (e === 'heic' && bytes.length >= 12 && matches(bytes, [0x66, 0x74, 0x79, 0x70], 4)) return 'image/heic';
   throw new HttpError('unreadable', 422, { message: 'invalid_image' });
 }
+
+const HEIC_BRANDS = new Set(['heic', 'heix', 'mif1', 'msf1', 'hevc', 'hevx']);
+
+/** Detects supported image MIME type purely from magic bytes (JPEG, PNG, WebP, HEIC/HEIF). */
+export function detectImageMime(bytes: Uint8Array): 'image/jpeg' | 'image/png' | 'image/webp' | 'image/heic' {
+  if (matches(bytes, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+  if (matches(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+  if (matches(bytes, [0x52, 0x49, 0x46, 0x46]) && matches(bytes, [0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+  if (bytes.length >= 12 && matches(bytes, [0x66, 0x74, 0x79, 0x70], 4)) {
+    const brand = new TextDecoder('latin1').decode(bytes.subarray(8, 12));
+    if (HEIC_BRANDS.has(brand)) return 'image/heic';
+  }
+  throw new HttpError('unreadable', 422, { message: 'invalid_image' });
+}

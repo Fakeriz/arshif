@@ -1,8 +1,8 @@
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { Mic, Square } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { usePaywall } from '@/components/shell/Paywall';
 import { Screen } from '@/components/shell/Screen';
@@ -34,6 +34,8 @@ const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${S
 
 export default function VoiceScreen() {
   const router = useRouter();
+  const { autostart } = useLocalSearchParams<{ autostart?: string | string[] }>();
+  const wantAutostart = (Array.isArray(autostart) ? autostart[0] : autostart) === '1';
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const { state, refreshUsage } = useStore();
@@ -45,6 +47,7 @@ export default function VoiceScreen() {
   const seconds = Math.min(MAX_SECONDS, Math.floor(rec.durationMillis / 1000));
   const stoppingRef = useRef(false);
   const recordingRef = useRef(false);
+  const autostartedRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -102,6 +105,14 @@ export default function VoiceScreen() {
       } else setPhase({ kind: 'failed', failure });
     }
   };
+
+  // Deep link (?autostart=1): mulai rekam otomatis sekali saat layar dibuka di native.
+  useEffect(() => {
+    if (!wantAutostart || autostartedRef.current || limits.automation || Platform.OS === 'web') return;
+    autostartedRef.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantAutostart, limits.automation]);
 
   // Batas 60 detik (FR-VOICE-1): berhenti otomatis.
   useEffect(() => {

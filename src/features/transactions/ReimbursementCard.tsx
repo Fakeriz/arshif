@@ -15,7 +15,7 @@ import { space } from '@/theme/tokens';
  * Reimbursement (FR-TRX-4). Pengeluaran yang diganti teman: tidak dihitung sebagai belanja; status pending sampai
  * pemasukan penggantinya ditautkan (reimbursed). Pemasukan pengganti tidak dihitung sebagai pemasukan.
  */
-export function ReimbursementCard({ tx }: { tx: Transaction }) {
+export function ReimbursementCard({ tx, onOpenTx }: { tx: Transaction; onOpenTx?: (id: string) => void }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const { show } = useToast();
@@ -41,7 +41,7 @@ export function ReimbursementCard({ tx }: { tx: Transaction }) {
               trailing={<CurrencyText amount={e.amount} currency={e.currency} kind="expense" variant="bodyStrong" />}
               chevron
               divider={i < expenses.length - 1}
-              onPress={() => router.push({ pathname: '/trx/[id]', params: { id: e.id } })}
+              onPress={() => (onOpenTx ? onOpenTx(e.id) : router.push({ pathname: '/trx/[id]', params: { id: e.id } }))}
             />
           ))}
         </ListCard>
@@ -88,7 +88,7 @@ export function ReimbursementCard({ tx }: { tx: Transaction }) {
               subtitle={t('tx.reimb.repaidOn', { date: shortDate(repayment.date, lang) })}
               trailing={<CurrencyText amount={repayment.amount} currency={repayment.currency} kind="income" variant="bodyStrong" />}
               chevron
-              onPress={() => router.push({ pathname: '/trx/[id]', params: { id: repayment.id } })}
+              onPress={() => (onOpenTx ? onOpenTx(repayment.id) : router.push({ pathname: '/trx/[id]', params: { id: repayment.id } }))}
             />
           )}
           <Button label={t('tx.reimb.unlink')} variant="ghost" size="md" fullWidth onPress={() => set('pending', null)} />

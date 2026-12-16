@@ -29,9 +29,10 @@ const tx: Messages['tx'] = {
     reset: 'Sıfırla',
     done: 'Tamam',
   },
-  rowSource: { scan: 'Fiş', voice: 'Ses', import: 'PDF', smartlog: 'Banka bildirimi', invoice: 'Fatura' },
+  rowSource: { scan: 'Fiş', voice: 'Ses', import: 'PDF', smartlog: 'Banka bildirimi', invoice: 'Fatura', shortcut: 'Back Tap' },
   detail: {
     title: 'İşlem detayı',
+    status: 'Durum',
     notFoundTitle: 'İşlem bulunamadı',
     notFoundMessage: 'Bu işlem silinmiş olabilir.',
     toList: 'İşlem listesine git',
@@ -81,7 +82,7 @@ const tx: Messages['tx'] = {
     reread: 'Fişi tekrar oku',
     rereadFailed: 'Fiş tekrar okunamadı. Daha sonra dene.',
   },
-  source: { manual: 'Elle girildi', scan: 'Fiş tarama', voice: 'Voice Log', import: 'PDF içe aktarma', smartlog: 'Banka bildirimi', invoice: 'Fatura' },
+  source: { manual: 'Elle girildi', scan: 'Fiş tarama', voice: 'Voice Log', import: 'PDF içe aktarma', smartlog: 'Banka bildirimi', invoice: 'Fatura', shortcut: 'Back Tap Kestirmesi' },
   form: {
     titleNew: 'İşlem ekle',
     titleEdit: 'İşlemi düzenle',

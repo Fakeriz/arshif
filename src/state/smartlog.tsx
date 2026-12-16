@@ -79,8 +79,11 @@ function drainNative(): Capture[] {
   }
 }
 
+const itemSource = (pkg: string): Transaction['source'] => (pkg.startsWith('shortcut.') ? 'shortcut' : 'smartlog');
+
 /** Transaksi dari baris To Review, dengan id yang sama supaya konfirmasi ganda tidak membuat dua transaksi. */
 export function draftFromItem(item: api.SmartLogItem, rules: SmartLogRule[] = []): Transaction {
+  const source = itemSource(item.pkg);
   const matched = item.type === 'expense' ? matchSmartLogRule(rules, item.merchant, item.excerpt) : null;
   if (matched?.action === 'transfer' && matched.toAccountId && matched.toAccountId !== item.accountId) {
     return {
@@ -94,7 +97,7 @@ export function draftFromItem(item: api.SmartLogItem, rules: SmartLogRule[] = []
       time: item.time,
       amount: item.amount,
       currency: item.currency,
-      source: 'smartlog',
+      source,
     };
   }
   return {
@@ -107,7 +110,7 @@ export function draftFromItem(item: api.SmartLogItem, rules: SmartLogRule[] = []
     time: item.time,
     amount: item.amount,
     currency: item.currency,
-    source: 'smartlog',
+    source,
   };
 }
 
@@ -268,16 +271,18 @@ function SmartLogInner({ children }: { children: ReactNode }) {
   }, [active, userId, applyLocal, refreshUsage, announce, show, t]);
 
 
-  // Aplikasi kembali aktif: izin bisa berubah di Pengaturan Android, dan antrean perlu dikuras.
+  // Aplikasi kembali aktif: izin bisa berubah di Pengaturan Android, antrean perlu dikuras,
+  // dan di iOS/Web muat ulang dari server supaya hasil Back Tap langsung terlihat.
   useEffect(() => {
     if (!active) return;
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
       setPermission(SmartLogNative?.hasPermission() ?? false);
       void processNow();
+      if (!supported) void load();
     });
     return () => sub.remove();
-  }, [active, processNow]);
+  }, [active, supported, processNow, load]);
 
   // Saat dibuka: proses yang tertangkap selama aplikasi tertutup, setelah pengaturan dari server dimuat.
   useEffect(() => {
@@ -350,7 +355,7 @@ function SmartLogInner({ children }: { children: ReactNode }) {
   const confirm = useCallback(
     async (item: api.SmartLogItem, tx: Transaction) => {
       // Percobaan ulang setelah transaksi tersimpan tapi konfirmasi gagal: jangan simpan transaksinya lagi.
-      if (!txIds.current.has(item.id)) await commitTx({ ...tx, id: item.id, source: 'smartlog' });
+      if (!txIds.current.has(item.id)) await commitTx({ ...tx, id: item.id, source: itemSource(item.pkg) });
       await api.confirm(item.id);
       setData((d) => ({ ...d, review: d.review.filter((r) => r.id !== item.id) }));
     },

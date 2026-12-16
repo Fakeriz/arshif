@@ -345,6 +345,91 @@ export const HealthResponse = z.object({
 });
 export type HealthResponse = z.infer<typeof HealthResponse>;
 
+// ------------------------------------------------------------------ shortcut-token & shortcut-capture (Back Tap)
+export const ShortcutTokenAction = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('status') }),
+  z.object({
+    action: z.literal('create'),
+    label: z.string().trim().min(1).max(40).optional(),
+    defaultAccountId: Uuid.nullable().optional(),
+    autoApply: z.boolean().optional(),
+    timezone: z.string().trim().min(1).max(64).optional(),
+  }),
+  z.object({
+    action: z.literal('rotate'),
+    label: z.string().trim().min(1).max(40).optional(),
+  }),
+  z.object({ action: z.literal('revoke') }),
+  z.object({
+    action: z.literal('update'),
+    label: z.string().trim().min(1).max(40).optional(),
+    defaultAccountId: Uuid.nullable().optional(),
+    autoApply: z.boolean().optional(),
+    timezone: z.string().trim().min(1).max(64).optional(),
+  }),
+]);
+export type ShortcutTokenAction = z.infer<typeof ShortcutTokenAction>;
+
+export const ShortcutTokenInfo = z.object({
+  id: Uuid,
+  label: z.string(),
+  tokenPrefix: z.string(),
+  defaultAccountId: Uuid.nullable(),
+  autoApply: z.boolean(),
+  timezone: z.string(),
+  lastUsedAt: z.string().nullable(),
+  useCount: z.number().int().nonnegative(),
+  createdAt: z.string(),
+});
+export type ShortcutTokenInfo = z.infer<typeof ShortcutTokenInfo>;
+
+export const ShortcutTokenResponse = z.object({
+  active: z.boolean(),
+  token: ShortcutTokenInfo.nullable(),
+  secret: z.string().optional(),
+});
+export type ShortcutTokenResponse = z.infer<typeof ShortcutTokenResponse>;
+
+export const ShortcutScreenshotResult = z.object({
+  isTransaction: z.boolean(),
+  type: z.enum(['expense', 'income']),
+  merchant: z.string().max(120),
+  amount: Minor.positive(),
+  currency: Currency,
+  bankHint: z.string().max(24).nullable(),
+  accountId: Uuid.nullable(),
+  categoryKey: CategoryRef,
+  date: Ymd.nullable(),
+  time: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
+  paymentMethod: z.string().max(60).nullable(),
+  summary: z.string().max(200).nullable(),
+  confidence: z.object({
+    merchant: z.number().min(0).max(1),
+    amount: z.number().min(0).max(1),
+    type: z.number().min(0).max(1),
+  }),
+});
+export type ShortcutScreenshotResult = z.infer<typeof ShortcutScreenshotResult>;
+
+export const ShortcutCaptureResponse = z.object({
+  ok: z.literal(true),
+  ping: z.boolean().optional(),
+  status: z.enum(['applied', 'review', 'connected']),
+  id: Uuid.optional(),
+  transactionId: Uuid.nullable().optional(),
+  repeat: z.boolean().optional(),
+  type: z.enum(['expense', 'income', 'transfer']).optional(),
+  amount: Minor.positive().optional(),
+  currency: Currency.optional(),
+  merchant: z.string().max(120).optional(),
+  categoryKey: CategoryRef.optional(),
+  accountName: z.string().max(80).nullable().optional(),
+  reasons: z.array(z.string()).optional(),
+  message: z.string(),
+  deepLink: z.string().optional(),
+});
+export type ShortcutCaptureResponse = z.infer<typeof ShortcutCaptureResponse>;
+
 /** Nama function = path di /functions/v1/<nama>. */
 export const FUNCTIONS = {
   scan: 'scan-receipt',
@@ -362,4 +447,6 @@ export const FUNCTIONS = {
   assetChart: 'asset-chart',
   coachPrice: 'coach-price',
   health: 'health',
+  shortcutToken: 'shortcut-token',
+  shortcutCapture: 'shortcut-capture',
 } as const;

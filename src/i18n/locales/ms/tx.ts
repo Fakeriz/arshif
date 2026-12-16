@@ -29,9 +29,10 @@ const tx: Messages['tx'] = {
     reset: 'Set semula',
     done: 'Selesai',
   },
-  rowSource: { scan: 'Resit', voice: 'Suara', import: 'PDF', smartlog: 'Notifikasi bank', invoice: 'Invois' },
+  rowSource: { scan: 'Resit', voice: 'Suara', import: 'PDF', smartlog: 'Notifikasi bank', invoice: 'Invois', shortcut: 'Back Tap' },
   detail: {
     title: 'Butiran transaksi',
+    status: 'Status',
     notFoundTitle: 'Transaksi tidak dijumpai',
     notFoundMessage: 'Transaksi ini mungkin sudah dipadam.',
     toList: 'Ke senarai transaksi',
@@ -81,7 +82,7 @@ const tx: Messages['tx'] = {
     reread: 'Baca semula resit',
     rereadFailed: 'Resit gagal dibaca semula. Cuba lagi nanti.',
   },
-  source: { manual: 'Direkod secara manual', scan: 'Imbas resit', voice: 'Voice Log', import: 'Import PDF', smartlog: 'Notifikasi bank', invoice: 'Invois' },
+  source: { manual: 'Direkod secara manual', scan: 'Imbas resit', voice: 'Voice Log', import: 'Import PDF', smartlog: 'Notifikasi bank', invoice: 'Invois', shortcut: 'Pintasan Back Tap' },
   form: {
     titleNew: 'Rekod transaksi',
     titleEdit: 'Ubah transaksi',

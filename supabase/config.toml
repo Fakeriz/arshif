@@ -505,3 +505,11 @@ import_map = "./functions/import_map.json"
 [functions.health]
 verify_jwt = false
 import_map = "./functions/import_map.json"
+
+[functions.shortcut-token]
+verify_jwt = false
+import_map = "./functions/import_map.json"
+
+[functions.shortcut-capture]
+verify_jwt = false
+import_map = "./functions/import_map.json"

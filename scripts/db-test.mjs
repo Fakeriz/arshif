@@ -1424,6 +1424,349 @@ await test('emoney & card_style: jenis emoney, saldo, kredit dibersihkan, finish
   await rejects(as(EM, `update public.accounts set card_style = 'bad:style:here' where id = $1`, [flazz.id]), /accounts_card_style_check/);
 });
 
+// ---------------------------------------------------------------- Back Tap / iOS Shortcut (migrasi 39)
+async function asRole(role, sql, params = []) {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role ${role};`);
+  try {
+    return (await db.query(sql, params)).rows;
+  } finally {
+    await db.exec('reset role');
+  }
+}
+
+const BT1 = '00000000-0000-4000-8000-0000000000b1';
+const BT2 = '00000000-0000-4000-8000-0000000000b2';
+const BT_DEL = '00000000-0000-4000-8000-0000000000b3';
+await sys(`insert into auth.users (id, email) values ('${BT1}', 'bt1@example.com'), ('${BT2}', 'bt2@example.com'), ('${BT_DEL}', 'btdel@example.com')`);
+const [{ id: bt1Idr }] = await as(BT1, `insert into public.accounts (bank, name, type, currency, opening_balance) values ('bca', 'BCA BT1', 'tabungan', 'IDR', 1000000) returning id`);
+const [{ id: bt1Myr }] = await as(BT1, `insert into public.accounts (bank, name, type, currency, opening_balance) values ('maybank', 'Maybank BT1', 'tabungan', 'MYR', 50000) returning id`);
+const [{ id: bt1Wallet }] = await as(BT1, `insert into public.accounts (bank, name, type, currency, opening_balance) values ('gopay', 'GoPay BT1', 'ewallet', 'IDR', 100000) returning id`);
+const [{ id: bt1Temp }] = await as(BT1, `insert into public.accounts (bank, name, type, currency, opening_balance) values ('cash', 'Temp BT1', 'cash', 'IDR', 0) returning id`);
+const [{ id: bt2Idr }] = await as(BT2, `insert into public.accounts (bank, name, type, currency, opening_balance) values ('bca', 'BCA BT2', 'tabungan', 'IDR', 500000) returning id`);
+
+const hex64 = (c) => c.repeat(64);
+
+await test('shortcut_tokens: RLS ketat, token_hash tertutup, validasi pemilik akun, batas 3 aktif, suspend, dan cascade', async () => {
+  // service_role membuat token; label otomatis di-trim.
+  const [tok1] = await asRole(
+    'service_role',
+    `insert into public.shortcut_tokens (user_id, label, token_hash, token_prefix, default_account_id, timezone)
+     values ($1, '  iPhone Utama  ', $2, 'ars_12345678', $3, '  Asia/Jakarta  ')
+     returning id, label, token_prefix, default_account_id, auto_apply, timezone, use_count`,
+    [BT1, hex64('a'), bt1Temp],
+  );
+  eq([tok1.label, tok1.timezone, tok1.auto_apply, tok1.use_count], ['iPhone Utama', 'Asia/Jakarta', true, 0], 'label & timezone di-trim');
+
+  // Check constraints: hash bukan 64 hex, prefix < 8, label kosong ditolak.
+  await rejects(
+    asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, 'badhash', 'ars_12345678')`, [BT1]),
+    /check constraint/,
+  );
+  await rejects(
+    asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'short')`, [BT1, hex64('1')]),
+    /check constraint/,
+  );
+  await rejects(
+    asRole('service_role', `insert into public.shortcut_tokens (user_id, label, token_hash, token_prefix) values ($1, '   ', $2, 'ars_12345678')`, [BT1, hex64('2')]),
+    /check constraint/,
+  );
+
+  // authenticated membaca kolom aman miliknya, tidak pernah melihat token_hash atau token pengguna lain.
+  const visible = await as(
+    BT1,
+    `select id, user_id, label, token_prefix, default_account_id, auto_apply, timezone, last_used_at, use_count, created_at, revoked_at from public.shortcut_tokens`,
+  );
+  eq(visible.length, 1);
+  eq(visible[0].id, tok1.id);
+  await rejects(as(BT1, `select token_hash from public.shortcut_tokens`), /permission denied/);
+  await rejects(as(BT1, `select * from public.shortcut_tokens`), /permission denied/);
+  await rejects(asRole('anon', `select id from public.shortcut_tokens`), /permission denied/);
+  eq(await as(BT2, `select id from public.shortcut_tokens`), [], 'RLS isolasi lintas user');
+
+  // authenticated tidak bisa INSERT, DELETE, atau mengubah kolom sensitif.
+  await rejects(
+    as(BT1, `insert into public.shortcut_tokens (token_hash, token_prefix) values ($1, 'ars_12345678')`, [hex64('3')]),
+    /permission denied/,
+  );
+  await rejects(as(BT1, `delete from public.shortcut_tokens where id = $1`, [tok1.id]), /permission denied/);
+  await rejects(as(BT1, `update public.shortcut_tokens set token_hash = $1 where id = $2`, [hex64('4'), tok1.id]), /permission denied/);
+  await rejects(as(BT1, `update public.shortcut_tokens set revoked_at = now() where id = $1`, [tok1.id]), /permission denied/);
+  await rejects(as(BT1, `update public.shortcut_tokens set use_count = 99 where id = $1`, [tok1.id]), /permission denied/);
+  await rejects(as(BT1, `select public.shortcut_tokens_check()`), /permission denied/);
+
+  // authenticated boleh mengubah label, default_account_id (milik sendiri), auto_apply, timezone.
+  await as(
+    BT1,
+    `update public.shortcut_tokens set label = '  Back Tap Kantor ', default_account_id = $1, auto_apply = false, timezone = 'Asia/Kuala_Lumpur' where id = $2`,
+    [bt1Temp, tok1.id],
+  );
+  eq(
+    (await as(BT1, `select label, auto_apply, timezone from public.shortcut_tokens where id = $1`, [tok1.id]))[0],
+    { label: 'Back Tap Kantor', auto_apply: false, timezone: 'Asia/Kuala_Lumpur' },
+  );
+
+  // service_role boleh memperbarui last_used_at & use_count saat shortcut-capture berjalan.
+  await asRole('service_role', `update public.shortcut_tokens set last_used_at = now(), use_count = use_count + 1 where id = $1`, [tok1.id]);
+  const [afterUse] = await as(BT1, `select use_count, last_used_at is not null as has_used from public.shortcut_tokens where id = $1`, [tok1.id]);
+  eq(afterUse, { use_count: 1, has_used: true }, 'service_role dapat menaikkan use_count & last_used_at');
+
+  // Akun milik orang lain ditolak pada UPDATE klien maupun INSERT server.
+  await rejects(as(BT1, `update public.shortcut_tokens set default_account_id = $1 where id = $2`, [bt2Idr, tok1.id]), /account_not_owned/);
+  await rejects(
+    asRole(
+      'service_role',
+      `insert into public.shortcut_tokens (user_id, token_hash, token_prefix, default_account_id) values ($1, $2, 'ars_12345678', $3)`,
+      [BT1, hex64('5'), bt2Idr],
+    ),
+    /account_not_owned/,
+  );
+
+  // Hapus akun default -> default_account_id otomatis jadi null (on delete set null).
+  await as(BT1, `delete from public.accounts where id = $1`, [bt1Temp]);
+  eq((await as(BT1, `select default_account_id from public.shortcut_tokens where id = $1`, [tok1.id]))[0].default_account_id, null, 'on delete set null');
+
+  // Batas 3 token aktif per user; setelah 1 dicabut, token baru boleh dibuat, dan un-revoke saat penuh ditolak.
+  const [tok2] = await asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'ars_22345678') returning id`, [BT1, hex64('b')]);
+  await asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'ars_32345678')`, [BT1, hex64('c')]);
+  await rejects(
+    asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'ars_42345678')`, [BT1, hex64('d')]),
+    /quota_shortcut_tokens/,
+  );
+  await asRole('service_role', `update public.shortcut_tokens set revoked_at = now() where id = $1`, [tok2.id]);
+  await asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'ars_52345678')`, [BT1, hex64('e')]);
+  await rejects(
+    asRole('service_role', `update public.shortcut_tokens set revoked_at = null where id = $1`, [tok2.id]),
+    /quota_shortcut_tokens/,
+  );
+
+  // Pengguna ditangguhkan ditolak pada INSERT dan UPDATE shortcut_tokens.
+  await sys(`update public.profiles set suspended_at = now() where id = $1`, [BT1]);
+  await rejects(as(BT1, `update public.shortcut_tokens set label = 'Blocked' where id = $1`, [tok1.id]), /account_suspended/);
+  await rejects(
+    asRole('service_role', `insert into public.shortcut_tokens (user_id, token_hash, token_prefix) values ($1, $2, 'ars_62345678')`, [BT1, hex64('f')]),
+    /account_suspended/,
+  );
+  await sys(`update public.profiles set suspended_at = null where id = $1`, [BT1]);
+
+  // Hapus pengguna (meski punya default_account_id dan sedang disuspend) tetap cascade bersih.
+  const [{ id: delAcc }] = await as(BT_DEL, `insert into public.accounts (bank, name, type, currency) values ('bca', 'BCA Del', 'tabungan', 'IDR') returning id`);
+  await asRole(
+    'service_role',
+    `insert into public.shortcut_tokens (user_id, token_hash, token_prefix, default_account_id) values ($1, $2, 'ars_92345678', $3)`,
+    [BT_DEL, hex64('9'), delAcc],
+  );
+  await sys(`update public.profiles set suspended_at = now() where id = $1`, [BT_DEL]);
+  await sys(`delete from auth.users where id = $1`, [BT_DEL]);
+  eq((await sys(`select count(*)::int as n from public.shortcut_tokens where user_id = $1`, [BT_DEL]))[0].n, 0, 'cascade hapus shortcut_tokens');
+});
+
+await test('transactions.source = shortcut dan ai_jobs.kind = shortcut diterima penuh', async () => {
+  const [{ id: txId }] = await as(
+    BT1,
+    `insert into public.transactions (type, merchant, category_key, account_id, date, amount, currency, source)
+     values ('expense', 'Manual Shortcut', 'food', $1, '2026-12-01', 15000, 'IDR', 'shortcut') returning id`,
+    [bt1Idr],
+  );
+  eq((await as(BT1, `select source from public.transactions where id = $1`, [txId]))[0].source, 'shortcut');
+  await as(BT1, `delete from public.transactions where id = $1`, [txId]);
+
+  // restore_rows juga menerima transaksi dengan source = 'shortcut'.
+  const restoredTxId = '88888888-8888-4888-8888-8888888888b1';
+  eq(
+    await restore(BT1, 'transactions', [{ id: restoredTxId, type: 'expense', merchant: 'Restore Shortcut', category_key: 'food', account_id: bt1Idr, date: '2026-12-01', amount: 15000, currency: 'IDR', source: 'shortcut' }]),
+    { restored: 1, skipped: 0 },
+    'restore_rows transaksi source=shortcut',
+  );
+  eq((await as(BT1, `select source from public.transactions where id = $1`, [restoredTxId]))[0].source, 'shortcut');
+  await as(BT1, `delete from public.transactions where id = $1`, [restoredTxId]);
+
+  const [{ id: jobId }] = await sys(`select public.ai_job_start($1, 'shortcut') as id`, [BT1]);
+  ok(jobId, 'ai_job_start menerima kind shortcut');
+  await sys(`update public.ai_jobs set status = 'ok', latency_ms = 420 where id = $1`, [jobId]);
+  const [usage] = await as(B, `select kind, total from public.admin_ai_usage(30) where kind = 'shortcut'`);
+  eq(usage, { kind: 'shortcut', total: 1 });
+});
+
+let btSeq = 0;
+const btIngest = async (user, o = {}) => {
+  btSeq++;
+  const v = {
+    key: `bt:cap-${btSeq}`,
+    pkg: 'shortcut.screenshot',
+    bank: 'bca',
+    postedAt: '2026-12-07T05:00:00Z',
+    date: '2026-12-07',
+    time: '12:00',
+    type: 'expense',
+    amount: 45000,
+    currency: 'IDR',
+    merchant: 'KOPI TUKU',
+    categoryKey: 'food',
+    accountId: bt1Idr,
+    autoApply: true,
+    excerpt: 'Pembayaran QRIS Rp 45.000 di KOPI TUKU',
+    fp: `bt-fp-${btSeq}`,
+    doubts: [],
+    ...o,
+  };
+  const [{ r }] = await asRole(
+    'service_role',
+    `select public.shortcut_ingest($1, $2, $3, $4, $5::timestamptz, $6::date, $7::time, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::text[]) as r`,
+    [v.user ?? user, v.key, v.pkg, v.bank, v.postedAt, v.date, v.time, v.type, v.amount, v.currency, v.merchant, v.categoryKey, v.accountId, v.autoApply, v.excerpt, v.fp, v.doubts],
+  );
+  return r;
+};
+
+await test('shortcut_ingest: hak eksekusi hanya service_role, validasi input, dan user disuspend/kosong', async () => {
+  await rejects(
+    as(
+      BT1,
+      `select public.shortcut_ingest($1, 'bt:x', 'shortcut.text', 'bca', now(), '2026-12-07', '12:00', 'expense', 1000, 'IDR', 'X', 'food', $2, true, '', 'fp-x', '{}')`,
+      [BT1, bt1Idr],
+    ),
+    /permission denied/,
+  );
+  await rejects(
+    asRole(
+      'anon',
+      `select public.shortcut_ingest($1, 'bt:x', 'shortcut.text', 'bca', now(), '2026-12-07', '12:00', 'expense', 1000, 'IDR', 'X', 'food', $2, true, '', 'fp-x', '{}')`,
+      [BT1, bt1Idr],
+    ),
+    /permission denied/,
+  );
+
+  eq((await btIngest(null)).status, 'disabled', 'p_user null -> disabled');
+  eq((await btIngest('00000000-0000-4000-8000-000000000099')).status, 'disabled', 'user tidak ada -> disabled');
+
+  await sys(`update public.profiles set suspended_at = now() where id = $1`, [BT1]);
+  eq((await btIngest(BT1)).status, 'disabled', 'user disuspend -> disabled');
+  await sys(`update public.profiles set suspended_at = null where id = $1`, [BT1]);
+
+  await rejects(btIngest(BT1, { type: 'transfer' }), /bad_input/);
+  await rejects(btIngest(BT1, { amount: 0 }), /bad_input/);
+  await rejects(btIngest(BT1, { amount: -500 }), /bad_input/);
+  await rejects(btIngest(BT1, { currency: 'idr' }), /bad_input/);
+});
+
+await test('shortcut_ingest: auto-apply expense IDR, income MYR, idempoten repeat, dan saldo terhitung akurat', async () => {
+  const idrBefore = await balance(bt1Idr);
+  const myrBefore = await balance(bt1Myr);
+
+  // 1. Expense IDR auto-apply dengan kategori AI valid.
+  const exp = await btIngest(BT1, { key: 'bt:exp-1', fp: 'bt-fp-exp-1', amount: 35000, merchant: 'KOPI TUKU', categoryKey: 'hangout', time: '09:00' });
+  eq([exp.status, exp.transaction_id, exp.reasons, exp.tx_type, exp.category_key, exp.account_id, exp.to_account_id],
+    ['applied', exp.id, [], 'expense', 'hangout', bt1Idr, null]);
+  eq(await balance(bt1Idr), idrBefore - 35000, 'saldo IDR berkurang');
+  eq(
+    (await as(BT1, `select source, type, category_key, amount::int as amount from public.transactions where id = $1`, [exp.id]))[0],
+    { source: 'shortcut', type: 'expense', category_key: 'hangout', amount: 35000 },
+  );
+  eq((await as(BT1, `select excerpt, transaction_id = id as linked from public.smartlog_items where id = $1`, [exp.id]))[0], { excerpt: null, linked: true });
+
+  // 2. Idempotent repeat pada capture_key yang sama tidak mencatat ganda.
+  const rep = await btIngest(BT1, { key: 'bt:exp-1', fp: 'bt-fp-exp-1', amount: 35000, merchant: 'KOPI TUKU', categoryKey: 'other', time: '09:00' });
+  eq([rep.status, rep.id, rep.transaction_id, rep.repeat, rep.tx_type, rep.category_key, rep.account_id, rep.to_account_id],
+    ['applied', exp.id, exp.id, true, 'expense', 'hangout', bt1Idr, null]);
+  eq(await balance(bt1Idr), idrBefore - 35000, 'saldo tidak berubah saat repeat');
+
+  // 3. Income + mata uang non-IDR (MYR) yang cocok dengan akun -> auto-apply!
+  const inc = await btIngest(BT1, {
+    key: 'bt:inc-myr-1',
+    pkg: 'shortcut.text',
+    bank: 'maybank',
+    type: 'income',
+    amount: 12500,
+    currency: 'MYR',
+    merchant: 'KLIEN KL',
+    categoryKey: 'freelance',
+    accountId: bt1Myr,
+    time: '10:00',
+  });
+  eq([inc.status, inc.transaction_id, inc.reasons, inc.tx_type, inc.category_key, inc.account_id],
+    ['applied', inc.id, [], 'income', 'freelance', bt1Myr]);
+  eq(await balance(bt1Myr), myrBefore + 12500, 'saldo MYR naik setelah income shortcut');
+  eq((await as(BT1, `select source, type, currency from public.transactions where id = $1`, [inc.id]))[0], { source: 'shortcut', type: 'income', currency: 'MYR' });
+
+  // 4. Invalid category_key jatuh ke 'other', invalid bank jatuh ke 'cash'.
+  const fallback = await btIngest(BT1, { key: 'bt:fallback-1', bank: 'BAD BANK!', categoryKey: 'Not Valid!', amount: 12000, time: '11:00' });
+  eq([fallback.status, fallback.category_key], ['applied', 'other']);
+  eq((await as(BT1, `select bank from public.smartlog_items where id = $1`, [fallback.id]))[0].bank, 'cash');
+});
+
+await test('shortcut_ingest: smartlog_rules (categorize & transfer) dan repeat transfer', async () => {
+  await as(BT1, `insert into public.smartlog_rules (pattern, action, category_key) values ('fore', 'categorize', 'food'), ('fore coffee', 'categorize', 'hangout')`);
+  await as(BT1, `insert into public.smartlog_rules (pattern, action, category_key, to_account_id) values ('top up gopay', 'transfer', 'savings', $1)`, [bt1Wallet]);
+
+  // Pattern terpanjang menang ('fore coffee' mengalahkan 'fore' dan meng-override kategori AI).
+  const catRule = await btIngest(BT1, { key: 'bt:rule-cat', merchant: 'FORE COFFEE GI', categoryKey: 'shopping', amount: 38000, time: '13:00' });
+  eq([catRule.status, catRule.category_key], ['applied', 'hangout']);
+
+  // Aturan transfer hapus doubt 'topup', catat sebagai transfer, dan perbarui saldo kedua akun.
+  const bca0 = await balance(bt1Idr);
+  const gopay0 = await balance(bt1Wallet);
+  const trf = await btIngest(BT1, {
+    key: 'bt:rule-trf',
+    merchant: 'TOP UP GOPAY',
+    excerpt: 'Transfer top up GoPay Rp 200.000 berhasil',
+    amount: 200000,
+    doubts: ['topup'],
+    time: '14:00',
+  });
+  eq([trf.status, trf.tx_type, trf.category_key, trf.to_account_id, trf.reasons], ['applied', 'transfer', 'savings', bt1Wallet, []]);
+  eq([await balance(bt1Idr), await balance(bt1Wallet)], [bca0 - 200000, gopay0 + 200000], 'saldo kedua akun diperbarui');
+
+  // Repeat pada transfer mengembalikan tx_type & to_account_id asli.
+  const trfRep = await btIngest(BT1, { key: 'bt:rule-trf', merchant: 'TOP UP GOPAY', amount: 200000, doubts: ['topup'], time: '14:00' });
+  eq([trfRep.repeat, trfRep.tx_type, trfRep.category_key, trfRep.to_account_id], [true, 'transfer', 'savings', bt1Wallet]);
+});
+
+await test('shortcut_ingest: routing To Review (review_mode, no_link, akun orang lain, beda kurs, doubts, duplikat) & confirm/dismiss/undo', async () => {
+  // review_mode + excerpt terpotong 300 karakter.
+  const longExcerpt = 'x'.repeat(350);
+  const revMode = await btIngest(BT1, { autoApply: false, excerpt: longExcerpt, amount: 21000, time: '15:00' });
+  eq([revMode.status, revMode.transaction_id, revMode.reasons], ['review', null, ['review_mode']]);
+  eq((await as(BT1, `select char_length(excerpt) as len from public.smartlog_items where id = $1`, [revMode.id]))[0].len, 300);
+
+  // autoApply=false dengan doubts yang sudah memuat review_mode + low_confidence + nilai asing -> tidak duplikat.
+  const sanitized = await btIngest(BT1, { autoApply: false, doubts: ['low_confidence', 'review_mode', 'karangan', 'low_confidence'], amount: 22000, time: '15:20' });
+  eq(sanitized.reasons, ['low_confidence', 'review_mode']);
+
+  // account null & account milik user lain -> no_link, account_id = null.
+  const noAcc = await btIngest(BT1, { accountId: null, amount: 23000, time: '15:40' });
+  eq([noAcc.status, noAcc.account_id, noAcc.reasons], ['review', null, ['no_link']]);
+  const foreignAcc = await btIngest(BT1, { accountId: bt2Idr, amount: 24000, time: '16:00' });
+  eq([foreignAcc.status, foreignAcc.account_id, foreignAcc.reasons], ['review', null, ['no_link']]);
+
+  // Beda mata uang dengan akun -> account_currency.
+  const badCurr = await btIngest(BT1, { currency: 'USD', amount: 1500, accountId: bt1Idr, time: '16:20' });
+  eq([badCurr.status, badCurr.reasons], ['review', ['account_currency']]);
+
+  // Duplikat: fingerprint sama dalam 2 hari & transaksi dekat <= 10 menit.
+  const dupFp = await btIngest(BT1, { fp: 'bt-fp-exp-1', amount: 35000, time: '17:00' });
+  eq([dupFp.status, dupFp.reasons], ['review', ['duplicate']]);
+  const dupNear = await btIngest(BT1, { amount: 35000, time: '09:08' });
+  eq([dupNear.status, dupNear.reasons], ['review', ['duplicate']]);
+  const notNear = await btIngest(BT1, { amount: 35000, time: '09:15' });
+  eq(notNear.status, 'applied', 'selisih > 10 menit bukan duplikat');
+
+  // Interop dengan smartlog_undo, smartlog_confirm, smartlog_dismiss.
+  const balBeforeUndo = await balance(bt1Idr);
+  await as(BT1, `select public.smartlog_undo($1)`, [notNear.id]);
+  eq(await balance(bt1Idr), balBeforeUndo + 35000, 'undo mengembalikan saldo');
+
+  await as(
+    BT1,
+    `insert into public.transactions (id, type, merchant, category_key, account_id, date, time, amount, currency, source)
+     values ($1, 'expense', 'KOPI TUKU', 'food', $2, '2026-12-07', '15:00', 21000, 'IDR', 'shortcut')`,
+    [revMode.id, bt1Idr],
+  );
+  await as(BT1, `select public.smartlog_confirm($1)`, [revMode.id]);
+  eq((await as(BT1, `select status, excerpt from public.smartlog_items where id = $1`, [revMode.id]))[0], { status: 'confirmed', excerpt: null });
+
+  await as(BT1, `select public.smartlog_dismiss($1)`, [noAcc.id]);
+  eq((await as(BT1, `select status, excerpt from public.smartlog_items where id = $1`, [noAcc.id]))[0], { status: 'dismissed', excerpt: null });
+});
+
 console.log(results.join('\n'));
 console.log(`\n${results.length - failed}/${results.length} lolos`);
 process.exit(failed ? 1 : 0);

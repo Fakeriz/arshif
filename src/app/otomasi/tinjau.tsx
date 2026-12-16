@@ -9,7 +9,7 @@ import { AppText, Button, Card, CurrencyText, EmptyState, Group, Icon, ListItem,
 import { getBank } from '@/constants/banks';
 import type { SmartLogItem } from '@/data/remote/smartlog';
 import { RuleSheet } from '@/features/smartlog/RuleSheet';
-import { useI18n } from '@/i18n';
+import { useI18n, type TFunction } from '@/i18n';
 import { dayLabel } from '@/lib/dates';
 import { smartLogApp } from '@/lib/smartlog/apps';
 import type { SmartLogRuleInput } from '@/lib/smartlog/rules';
@@ -96,6 +96,13 @@ export default function ReviewScreen() {
   );
 }
 
+function shortcutSourceLabel(item: SmartLogItem, t: TFunction): string | null {
+  if (!item.pkg.startsWith('shortcut.')) return null;
+  const label = t('slog.backtap.sourceLabel');
+  const bank = getBank(item.bank);
+  return item.bank && item.bank !== 'cash' && bank.key === item.bank ? `${label} · ${bank.name}` : label;
+}
+
 function ReviewCard({ item, onCreateRule }: { item: SmartLogItem; onCreateRule?: (item: SmartLogItem) => void }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -105,7 +112,7 @@ function ReviewCard({ item, onCreateRule }: { item: SmartLogItem; onCreateRule?:
   const { confirm, dismiss, rules } = useSmartLog();
   const [busy, setBusy] = useState<'confirm' | 'dismiss' | null>(null);
   const account = state.accounts.find((a) => a.id === item.accountId);
-  const app = smartLogApp(item.pkg)?.app ?? getBank(item.bank).name;
+  const app = shortcutSourceLabel(item, t) ?? smartLogApp(item.pkg)?.app ?? getBank(item.bank).name;
 
   const run = async (kind: 'confirm' | 'dismiss') => {
     setBusy(kind);
@@ -128,7 +135,7 @@ function ReviewCard({ item, onCreateRule }: { item: SmartLogItem; onCreateRule?:
       </View>
       <CurrencyText amount={item.amount} currency={item.currency} kind={item.type === 'income' ? 'income' : 'expense'} variant="amount" />
       <AppText variant="bodyStrong" numberOfLines={2}>
-        {item.merchant || getBank(item.bank).name}
+        {item.merchant || (item.pkg.startsWith('shortcut.') && getBank(item.bank).key === 'cash' ? t('slog.backtap.sourceLabel') : getBank(item.bank).name)}
       </AppText>
       {account && (
         <AppText variant="caption" tone="muted">
@@ -203,8 +210,8 @@ function RecentList({ items }: { items: SmartLogItem[] }) {
         {items.map((item, i) => (
           <View key={item.id} style={styles.recentRow}>
             <ListItem
-              title={item.merchant || getBank(item.bank).name}
-              subtitle={`${getBank(item.bank).name} · ${dayLabel(item.date, lang)}, ${item.time.replace(':', '.')}`}
+              title={item.merchant || (item.pkg.startsWith('shortcut.') && getBank(item.bank).key === 'cash' ? t('slog.backtap.sourceLabel') : getBank(item.bank).name)}
+              subtitle={`${shortcutSourceLabel(item, t) ?? getBank(item.bank).name} · ${dayLabel(item.date, lang)}, ${item.time.replace(':', '.')}`}
               trailing={<CurrencyText amount={item.amount} currency={item.currency} kind={item.type === 'income' ? 'income' : 'expense'} variant="bodyStrong" />}
               divider={false}
             />

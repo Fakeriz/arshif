@@ -11,6 +11,7 @@ const SOURCE_LABEL: Record<Transaction['source'], MsgKey | null> = {
   import: 'tx.rowSource.import',
   smartlog: 'tx.rowSource.smartlog',
   invoice: 'tx.rowSource.invoice',
+  shortcut: 'tx.rowSource.shortcut',
 };
 
 export type TransactionRowProps = {
